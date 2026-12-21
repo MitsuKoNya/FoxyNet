@@ -264,7 +264,7 @@ async function withVpnFetch(fn) {
   let port = engines.vpnProxyPort();
   let own = false;
   if (!port) { port = await engines.startProxyOnly(activeProxy().proxy); own = true; }
-  const ses = session.fromPartition('aelink-updates-vpn');
+  const ses = session.fromPartition('foxynet-updates-vpn');
   await ses.setProxy({ proxyRules: `socks5://127.0.0.1:${port}` });
   try { return await fn((url, opts = {}) => ses.fetch(url, opts)); }
   finally { if (own) await engines.stopProxyOnly(); }
@@ -379,7 +379,7 @@ async function startTg() {
 function openUrlUnelevated(url) {
   if (process.platform !== 'win32') { shell.openExternal(url); return; }
   if (/[\r\n]/.test(url)) throw new Error('Неверная ссылка');
-  const file = path.join(app.getPath('temp'), `aelink-open-${crypto.randomBytes(4).toString('hex')}.url`);
+  const file = path.join(app.getPath('temp'), `foxynet-open-${crypto.randomBytes(4).toString('hex')}.url`);
   require('fs').writeFileSync(file, `[InternetShortcut]\r\nURL=${url}\r\n`);
   spawn('explorer.exe', [file], { detached: true, stdio: 'ignore' }).unref();
   setTimeout(() => { try { require('fs').unlinkSync(file); } catch {} }, 15000);
@@ -759,7 +759,7 @@ app.whenReady().then(() => {
   }
   profStore = new JsonFile(path.join(ud, 'profiles.bin'), DEFAULT_PROFILES, { encrypt: enc, decrypt: dec });
   const enginesDir = app.isPackaged ? path.join(process.resourcesPath, 'engines') : path.join(__dirname, 'engines');
-  // macOS без сборки: tpws и TG WS Proxy для Mac лежат в кэше сборки (их готовит «Запуск AELINK.command»),
+  // macOS без сборки: tpws и TG WS Proxy для Mac лежат в кэше сборки (их готовит «run-dev.command»),
   // в app/engines их класть нельзя — эта папка целиком уходит в установщик Windows
   const macDev = MAC && !app.isPackaged ? path.join(__dirname, '..', '.cache', 'mac', 'dev-engines') : null;
   components = new Components({ dataDir: ud, enginesDir, bundled: macDev ? { tgws: path.join(macDev, 'tgws') } : {} });

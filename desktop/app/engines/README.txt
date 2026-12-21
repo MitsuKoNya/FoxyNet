@@ -17,7 +17,7 @@ tgws/TgWsProxy.exe — TG WS Proxy v1.11.2 от Flowseal (MIT)
   https://github.com/Flowseal/tg-ws-proxy
 
 Все движки обновляются автоматически с GitHub (Настройки → Обновления).
-Новые версии ставятся в %APPDATA%\aelink\components, эта папка — запасной вариант.
+Новые версии ставятся в папку компонентов пользователя, эта папка — запасной вариант.
 
 Списки сайтов РФ (GeoSite.dat, GeoIP.dat) скачиваются при подключении
 из https://github.com/runetfreedom/russia-v2ray-rules-dat

@@ -1,6 +1,6 @@
 [
  {
-  "file": "promo.html",
+  "file": "index.html",
   "query": {
    "s": "hero",
    "lang": "ru"
@@ -11,7 +11,7 @@
   "wait": 1200
  },
  {
-  "file": "promo.html",
+  "file": "index.html",
   "query": {
    "s": "features",
    "lang": "ru"
@@ -22,7 +22,7 @@
   "wait": 1200
  },
  {
-  "file": "promo.html",
+  "file": "index.html",
   "query": {
    "s": "android",
    "lang": "ru"
@@ -33,7 +33,7 @@
   "wait": 1200
  },
  {
-  "file": "promo.html",
+  "file": "index.html",
   "query": {
    "s": "square",
    "lang": "ru"
@@ -44,7 +44,7 @@
   "wait": 1200
  },
  {
-  "file": "promo.html",
+  "file": "index.html",
   "query": {
    "s": "hero",
    "lang": "en"
@@ -55,7 +55,7 @@
   "wait": 1200
  },
  {
-  "file": "promo.html",
+  "file": "index.html",
   "query": {
    "s": "features",
    "lang": "en"
@@ -66,7 +66,7 @@
   "wait": 1200
  },
  {
-  "file": "promo.html",
+  "file": "index.html",
   "query": {
    "s": "android",
    "lang": "en"
@@ -77,7 +77,7 @@
   "wait": 1200
  },
  {
-  "file": "promo.html",
+  "file": "index.html",
   "query": {
    "s": "square",
    "lang": "en"

@@ -8,7 +8,7 @@
 //   only     — через VPN только свои сайты/приложения
 //   except   — через VPN всё, кроме своих сайтов/приложений
 
-const PROXY = 'AELINK';
+const PROXY = 'FOXYNET';
 
 const LOCAL_RULES = [
   'IP-CIDR,127.0.0.0/8,DIRECT,no-resolve',
@@ -150,9 +150,9 @@ function buildConfig({ proxy, routes, controllerPort, secret, strictRoute = fals
     proxies: [{ ...proxy, name: PROXY }],
     // локальный вход «всегда через VPN» — для загрузки обновлений
     listeners: [
-      ...(updPort ? [{ name: 'aelink-upd', type: 'mixed', port: updPort, listen: '127.0.0.1', proxy: PROXY }] : []),
+      ...(updPort ? [{ name: 'foxynet-upd', type: 'mixed', port: updPort, listen: '127.0.0.1', proxy: PROXY }] : []),
       // «Поделиться VPN в локальной сети»: вход по паролю, всё — через VPN
-      ...(share ? [{ name: 'aelink-share', type: 'mixed', port: share.port, listen: '0.0.0.0', proxy: PROXY, udp: true, users: [{ username: share.user || 'aelink', password: share.password }] }] : []),
+      ...(share ? [{ name: 'foxynet-share', type: 'mixed', port: share.port, listen: '0.0.0.0', proxy: PROXY, udp: true, users: [{ username: share.user || 'foxynet', password: share.password }] }] : []),
     ],
     rules: buildRules(routes),
     _meta: { geo }, // убирается перед записью

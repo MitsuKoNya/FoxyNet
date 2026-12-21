@@ -2,7 +2,7 @@
 
 // «Поделиться VPN в локальной сети».
 // Хост: mihomo открывает вход 0.0.0.0:<порт> (SOCKS5/HTTP) с паролем, весь трафик — через VPN хоста;
-//        AELINK раз в 3 секунды сообщает о себе в сеть (UDP-широковещание).
+//        FoxyNet раз в 3 секунды сообщает о себе в сеть (UDP-широковещание).
 // Клиент: слушает эти сообщения и показывает «устройства рядом». Подключение — по паролю,
 //         сама подписка/ключ хоста никуда не передаются.
 
@@ -13,8 +13,8 @@ const crypto = require('crypto');
 const { EventEmitter } = require('events');
 
 const BEACON_PORT = 47391;
-const MAGIC = 'AELINK-SHARE/1';
-const USER = 'aelink';
+const MAGIC = 'FOXYNET-SHARE/1';
+const USER = 'foxynet';
 
 function broadcastAddrs() {
   const out = new Set(['255.255.255.255']);

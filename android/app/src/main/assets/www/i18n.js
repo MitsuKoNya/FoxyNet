@@ -4,7 +4,7 @@
    translateDom() — перевод статичной разметки (текст, placeholder, title). */
 
 // в демо-режиме (браузер) язык можно задать адресом: index.html?lang=en
-const LANG = (window.aelink && window.aelink.lang) || new URLSearchParams(location.search).get('lang') || (/^ru\b/i.test(navigator.language) ? 'ru' : 'en');
+const LANG = (window.foxynet && window.foxynet.lang) || new URLSearchParams(location.search).get('lang') || (/^ru\b/i.test(navigator.language) ? 'ru' : 'en');
 document.documentElement.lang = LANG;
 
 const EN = {

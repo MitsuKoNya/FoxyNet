@@ -239,7 +239,7 @@ class Components extends EventEmitter {
 }
 
 // Компоненты, которые обновляются. На Mac от zapret берутся только списки сайтов, сам tpws встроен в программу
-// (готовый tpws из релизов zapret на новых macOS падает, поэтому он собирается вместе с AELINK).
+// (готовый tpws из релизов zapret на новых macOS падает, поэтому он собирается вместе с FoxyNet).
 const PLATFORM_COMPONENTS = ['mihomo', 'zapret', 'tgws'];
 
 module.exports = { Components, DEFS, PLATFORM_COMPONENTS, MAC_TG_APP, isNetError, unzipWin, findFile };

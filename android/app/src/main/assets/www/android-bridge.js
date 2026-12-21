@@ -163,8 +163,8 @@
       let out = r;
       if (/^GEOSITE,(category-ru|category-gov-ru|category-bank-ru|ru-available-only-inside),/i.test(r)) out = 'RULE-SET,ru-direct-domains,DIRECT';
       else if (/^GEOIP,ru,DIRECT$/i.test(r)) out = 'RULE-SET,ru-direct-ip,DIRECT,no-resolve';
-      else if (/^GEOSITE,(ru-blocked|youtube|discord|telegram),/i.test(r)) out = 'RULE-SET,blocked-domains,AELINK';
-      else if (/^GEOIP,(ru-blocked|telegram),/i.test(r)) out = 'RULE-SET,blocked-ip,AELINK,no-resolve';
+      else if (/^GEOSITE,(ru-blocked|youtube|discord|telegram),/i.test(r)) out = 'RULE-SET,blocked-domains,FOXYNET';
+      else if (/^GEOIP,(ru-blocked|telegram),/i.test(r)) out = 'RULE-SET,blocked-ip,FOXYNET,no-resolve';
       else if (/^(GEOSITE|GEOIP),/i.test(r)) continue;
       if (out.startsWith('RULE-SET,ru-direct-domains')) providers['ru-direct-domains'] = { type: 'file', behavior: 'domain', format: 'text', path: geoDir + '/ru-direct-domains.txt' };
       else if (out.startsWith('RULE-SET,ru-direct-ip')) providers['ru-direct-ip'] = { type: 'file', behavior: 'ipcidr', format: 'text', path: geoDir + '/ru-direct-ip.txt' };
@@ -514,7 +514,7 @@
     Native.installApk(file);
     return { status: 'updated', version: ver };
   }
-  window.aelink = API;
+  window.foxynet = API;
 
   // Подпись страницы DPI под Android
   try {

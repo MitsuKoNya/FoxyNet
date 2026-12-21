@@ -208,7 +208,7 @@ class Engines extends EventEmitter {
     const cfg = {
       'mixed-port': 0, mode: 'rule', 'log-level': 'warning', ipv6: false,
       proxies: [{ ...proxy, name: mcfg.PROXY }],
-      listeners: [{ name: 'aelink-upd', type: 'mixed', port, listen: '127.0.0.1', proxy: mcfg.PROXY }],
+      listeners: [{ name: 'foxynet-upd', type: 'mixed', port, listen: '127.0.0.1', proxy: mcfg.PROXY }],
       rules: ['MATCH,' + mcfg.PROXY],
     };
     const f = path.join(dir, 'config.json');

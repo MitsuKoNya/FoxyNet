@@ -1,5 +1,5 @@
 #!/bin/bash
-# Сборка FoxyNet для Android: APK для телефона и для ТВ (Android TV / приставки).
+# FoxyNet build для Android: APK для телефона и для ТВ (Android TV / приставки).
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here" || exit 1
 if [ -d "$HOME/.local/jdk-17" ]; then export JAVA_HOME="$HOME/.local/jdk-17"; fi

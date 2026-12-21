@@ -92,21 +92,21 @@ test('подписка: base64 со списком ссылок, флаги ст
 
 test('маршруты: правила для каждого режима', () => {
   const routes = (mode) => M.buildRules({ mode, sites: ['YouTube.com', '*.discord.gg', '1.2.3.0/24', 'пример.рф', 'bad,rule'], apps: ['C:\\T\\Telegram.exe'] });
-  assert.strictEqual(routes('all').at(-1), 'MATCH,AELINK');
+  assert.strictEqual(routes('all').at(-1), 'MATCH,FOXYNET');
   const noru = routes('noru');
   assert.ok(noru.includes('DOMAIN-SUFFIX,youtube.com,DIRECT'));
   assert.ok(noru.includes('DOMAIN-SUFFIX,discord.gg,DIRECT'));
   assert.ok(noru.includes('IP-CIDR,1.2.3.0/24,DIRECT,no-resolve'));
   assert.ok(noru.includes('DOMAIN-SUFFIX,xn--e1afmkfd.xn--p1ai,DIRECT'));
   assert.ok(noru.includes('PROCESS-NAME,Telegram.exe,DIRECT'));
-  assert.ok(noru.includes('GEOIP,ru,DIRECT')); assert.strictEqual(noru.at(-1), 'MATCH,AELINK');
+  assert.ok(noru.includes('GEOIP,ru,DIRECT')); assert.strictEqual(noru.at(-1), 'MATCH,FOXYNET');
   assert.ok(!noru.some(r => r.includes('bad')));
   const bl = routes('blocked');
-  assert.ok(bl.includes('GEOSITE,ru-blocked,AELINK')); assert.strictEqual(bl.at(-1), 'MATCH,DIRECT');
+  assert.ok(bl.includes('GEOSITE,ru-blocked,FOXYNET')); assert.strictEqual(bl.at(-1), 'MATCH,DIRECT');
   assert.strictEqual(routes('only').at(-1), 'MATCH,DIRECT');
   assert.ok(routes('except').includes('PROCESS-NAME,Telegram.exe,DIRECT'));
   const cfg = M.buildConfig({ proxy: P.parse(KEY).proxy, routes: { mode: 'all', sites: [], apps: [] }, controllerPort: 1, secret: 's' });
-  assert.strictEqual(cfg.proxies[0].name, 'AELINK'); assert.strictEqual(cfg['find-process-mode'], 'off');
+  assert.strictEqual(cfg.proxies[0].name, 'FOXYNET'); assert.strictEqual(cfg['find-process-mode'], 'off');
 });
 
 // ---------- zapret ----------
@@ -213,8 +213,8 @@ http.createServer((q,s)=>{if(q.headers.authorization!=='Bearer '+cfg.secret){s.s
  s.setHeader('content-type','application/json');
  if(q.url==='/version')return s.end('{"version":"fake"}');
  if(q.url==='/connections')return s.end('{"downloadTotal":1000,"uploadTotal":200}');
- if(q.url.startsWith('/proxies/AELINK/delay'))return s.end('{"delay":42}');
- s.statusCode=404;s.end();}).listen(+port,'127.0.0.1',()=>console.log('time="x" level=info msg="[TUN] Tun adapter listening at: AELINK"'));
+ if(q.url.startsWith('/proxies/FOXYNET/delay'))return s.end('{"delay":42}');
+ s.statusCode=404;s.end();}).listen(+port,'127.0.0.1',()=>console.log('time="x" level=info msg="[TUN] Tun adapter listening at: FOXYNET"'));
 `;
 
 test('VPN: запуск, статистика, задержка, остановка и падение движка', { skip: WIN_ONLY, timeout: 30000 }, async () => {

@@ -21,14 +21,20 @@ function relaunchAsAdmin(exe, args) {
 }
 
 // Автозапуск с правами администратора: обычный автозапуск Windows не умеет поднимать права
-const TASK = 'AELINK';
+const TASK = 'FOXYNET';
+const LEGACY_TASK = 'AELINK'; // задача старых версий, удаляем при изменении автозапуска
 function autostartGet() {
   if (process.platform !== 'win32') return false;
   return spawnSync('schtasks', ['/Query', '/TN', TASK], { windowsHide: true, stdio: 'ignore' }).status === 0;
 }
 function autostartSet(on, exe, args) {
   if (process.platform !== 'win32') return false;
-  if (!on) { spawnSync('schtasks', ['/Delete', '/F', '/TN', TASK], { windowsHide: true, stdio: 'ignore' }); return autostartGet(); }
+  if (!on) {
+    spawnSync('schtasks', ['/Delete', '/F', '/TN', TASK], { windowsHide: true, stdio: 'ignore' });
+    spawnSync('schtasks', ['/Delete', '/F', '/TN', LEGACY_TASK], { windowsHide: true, stdio: 'ignore' });
+    return autostartGet();
+  }
+  spawnSync('schtasks', ['/Delete', '/F', '/TN', LEGACY_TASK], { windowsHide: true, stdio: 'ignore' });
   const tr = [exe, ...args].map(a => `"${a}"`).join(' ');
   spawnSync('schtasks', ['/Create', '/F', '/TN', TASK, '/TR', tr, '/SC', 'ONLOGON', '/RL', 'HIGHEST', '/DELAY', '0000:10'], { windowsHide: true, stdio: 'ignore' });
   return autostartGet();

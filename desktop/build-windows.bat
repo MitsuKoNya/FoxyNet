@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title AELINK — сборка установщика
+title FoxyNet — сборка установщика
 
 :: Сборщику нужны права администратора (распаковка инструментов подписи)
 net session >nul 2>&1
@@ -41,7 +41,7 @@ if not exist "node_modules\electron-builder" (
 if exist "electron-parts\part0" node tools\install-electron-local.js
 if not exist "node_modules\electron\dist\electron.exe" (
   echo.
-  echo  Electron не установлен. Сначала один раз запустите «Запуск AELINK.bat».
+  echo  Electron не установлен. Сначала один раз запустите «run-dev.bat».
   pause
   exit /b 1
 )
@@ -49,7 +49,7 @@ if not exist "node_modules\electron\dist\electron.exe" (
 for /f "usebackq delims=" %%v in (`node -p "require('./package.json').version"`) do set "VER=%%v"
 
 echo.
-echo  Собираю FoxyNet %VER%... (инструменты берутся из кэша AELINK DEV\.cache)
+echo  Собираю FoxyNet %VER%... (инструменты берутся из кэша сборки .cache)
 echo.
 if exist "dist" rmdir /s /q "dist"
 call npx electron-builder --win nsis > "%LOG%" 2>&1
@@ -65,7 +65,7 @@ echo   Готово: app\dist\FoxyNet-Setup-%VER%.exe
 echo  ============================================================
 echo.
 echo   Новая версия: поднимите версию в app\package.json (сейчас %VER%) и соберите заново.
-echo   Сама программа не обновляется — раздайте новый установщик пользователям.
+echo   Затем опубликуйте GitHub Release с установщиком.
 echo.
 explorer "%~dp0app\dist"
 pause
@@ -73,7 +73,7 @@ exit /b 0
 
 :fail
 echo.
-echo  Сборка не удалась. Полный журнал: build-log.txt в папке AELINK DEV.
+echo  Сборка не удалась. Полный журнал: build-log.txt в папке desktop.
 echo  Если ошибка про загрузку с github.com — попробуйте с включённым VPN.
 pause
 exit /b 1

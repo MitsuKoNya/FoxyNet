@@ -1,18 +1,18 @@
 'use strict';
-/* FoxyNet — интерфейс. Все действия идут в главный процесс через window.aelink.
+/* FoxyNet — интерфейс. Все действия идут в главный процесс через window.foxynet.
    Если открыть файл просто в браузере — работает демо-режим (DemoAPI внизу). */
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const API = window.aelink || DemoAPI();
+const API = window.foxynet || DemoAPI();
 // без перетаскивания картинок/текста и без выделения двойным кликом
 document.addEventListener('dragstart', e => e.preventDefault());
 document.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
-const DEMO = !window.aelink;
+const DEMO = !window.foxynet;
 // macOS (в демо-режиме — адрес с ?mac): свои подписи и без разделов, которых на Mac пока нет
-const MAC = (window.aelink && window.aelink.platform === 'darwin') || new URLSearchParams(location.search).has('mac');
+const MAC = (window.foxynet && window.foxynet.platform === 'darwin') || new URLSearchParams(location.search).has('mac');
 if (MAC) { document.body.classList.add('mac'); $$('[data-mac]').forEach(el => { el.textContent = el.dataset.mac; }); }
 translateDom();
 
@@ -137,7 +137,7 @@ const exeName = p => String(p).split(/[\\/]/).pop();
 async function enterApp() {
   await loadState();
   $('#app').classList.add('on');
-  let reloaded = false; try { reloaded = sessionStorage.getItem('aelink.reloaded') === '1'; sessionStorage.removeItem('aelink.reloaded'); } catch {}
+  let reloaded = false; try { reloaded = sessionStorage.getItem('foxynet.reloaded') === '1'; sessionStorage.removeItem('foxynet.reloaded'); } catch {}
   if (reloaded) go('settings', { silent: true });
   const want = ST.settings.app.restoreMode && ST.settings.lastMode !== 'off' ? ST.settings.lastMode : null;
   if (want && ST.engine.mode === 'off' && ST.isAdmin) {
@@ -318,7 +318,7 @@ async function runUpdates() {
 async function setLang(v) {
   const r = await API.setSettings({ app: { lang: v } });
   if (!r.ok) return toast(r.error);
-  try { sessionStorage.setItem('aelink.reloaded', '1'); } catch {}
+  try { sessionStorage.setItem('foxynet.reloaded', '1'); } catch {}
   if (API.win && API.win.reload) API.win.reload(); else location.reload();
 }
 async function setVpnUpd(v) { const r = await API.setSettings({ app: { updatesViaVpn: v } }); if (r.ok) ST.settings = r.settings; }
@@ -514,9 +514,9 @@ function flagImg(cc, cls = 'fl') {
 }
 let PQ = '';
 const cleanName = (n) => String(n || '').replace(/[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu, '').trim() || n;
-const COLLAPSED = (() => { try { return JSON.parse(localStorage.getItem('aelink.collapsed') || '{}'); } catch { return {}; } })();
+const COLLAPSED = (() => { try { return JSON.parse(localStorage.getItem('foxynet.collapsed') || '{}'); } catch { return {}; } })();
 function toggleGroup(id) {
-  COLLAPSED[id] = !isCollapsed({ id, type: 'sub' }); try { localStorage.setItem('aelink.collapsed', JSON.stringify(COLLAPSED)); } catch {}
+  COLLAPSED[id] = !isCollapsed({ id, type: 'sub' }); try { localStorage.setItem('foxynet.collapsed', JSON.stringify(COLLAPSED)); } catch {}
   renderProfiles();
 }
 const isCollapsed = (g) => g.id in COLLAPSED ? COLLAPSED[g.id] : g.type === 'sub'; // подписки по умолчанию свёрнуты

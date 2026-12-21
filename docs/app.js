@@ -88,7 +88,7 @@
       'download.windows.cta': 'Скачать для Windows',
 
       'download.macos.meta': 'Apple Silicon',
-      'download.macos.desc': 'Распакуйте архив, запустите «Установить FoxyNet.command» и следуйте подсказкам. Если macOS блокирует запуск — нажмите правой кнопкой → «Открыть».',
+      'download.macos.desc': 'Распакуйте архив, запустите «Install FoxyNet.command» и следуйте подсказкам. Если macOS блокирует запуск — нажмите правой кнопкой → «Открыть».',
       'download.macos.cta': 'Скачать для macOS',
 
       'download.android.meta': 'Телефон',
@@ -118,7 +118,7 @@
       'license.title': 'Открытый код с уважением к авторству.',
       'license.lead': 'FoxyNet — свободное программное обеспечение под GNU GPL v3.0. Исходный код открыт, а авторство и лицензии сторонних компонентов сохраняются.',
       'license.code.kicker': 'Исходный код FoxyNet',
-      'license.code.text': 'Исходный код FoxyNet распространяется под GNU GPL v3.0. При использовании, изменении или распространении кода сохраняйте указание авторства (© 2026 MitsuKoNya) и ссылку на оригинальный репозиторий: https://github.com/MitsuKoNya/FoxyNet. Производные работы — под той же лицензией GPL-3.0.',
+      'license.code.text': 'Исходный код FoxyNet распространяется под GNU GPL v3.0. При использовании, изменении или распространении кода сохраняйте указание авторства (© 2026 MitsuKoNya) и ссылку на оригинальный репозиторий (https://github.com/MitsuKoNya/FoxyNet). Производные работы — под той же лицензией GPL-3.0.',
       'license.owner.label': 'Правообладатель',
       'license.repo.label': 'Оригинальный репозиторий',
       'license.thirdParty.kicker': 'Сторонние компоненты',
@@ -217,7 +217,7 @@
       'download.windows.cta': 'Download for Windows',
 
       'download.macos.meta': 'Apple Silicon',
-      'download.macos.desc': 'Unzip the archive, run “Установить FoxyNet.command” and follow the prompts. If macOS blocks it, right-click → Open.',
+      'download.macos.desc': 'Unzip the archive, run “Install FoxyNet.command” and follow the prompts. If macOS blocks it, right-click → Open.',
       'download.macos.cta': 'Download for macOS',
 
       'download.android.meta': 'Phone',
@@ -247,7 +247,7 @@
       'license.title': 'Open code, with respect for authorship.',
       'license.lead': 'FoxyNet is free software under GNU GPL v3.0. The source code is open, and authorship and third-party licenses are always preserved.',
       'license.code.kicker': 'FoxyNet source code',
-      'license.code.text': 'FoxyNet source code is distributed under GNU GPL v3.0. When you use, modify or redistribute the code, keep the attribution (© 2026 MitsuKoNya) and a link to the original repository: https://github.com/MitsuKoNya/FoxyNet. Derivative works must stay under the same GPL-3.0 license.',
+      'license.code.text': 'FoxyNet source code is distributed under GNU GPL v3.0. When you use, modify or redistribute the code, keep the attribution (© 2026 MitsuKoNya) and a link to the original repository (https://github.com/MitsuKoNya/FoxyNet). Derivative works must stay under the same GPL-3.0 license.',
       'license.owner.label': 'Copyright holder',
       'license.repo.label': 'Original repository',
       'license.thirdParty.kicker': 'Third-party components',

@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title AELINK — сборка для Mac (Apple Silicon)
+title FoxyNet — сборка для Mac (Apple Silicon)
 
-:: Собирает AELINK для macOS прямо на Windows: Electron и mihomo для Mac скачиваются один раз в .cache\mac.
-:: Результат — app\dist-mac\AELINK-<версия>-arm64-mac.zip. На Mac: распаковать и запустить «Установить FoxyNet.command».
+:: Собирает FoxyNet для macOS прямо на Windows: Electron и mihomo для Mac скачиваются один раз в .cache\mac.
+:: Результат — app\dist-mac\FoxyNet-<версия>-arm64-mac.zip. На Mac: распаковать и запустить «Install FoxyNet.command».
 cd /d "%~dp0app"
 
 where node >nul 2>nul
@@ -16,7 +16,7 @@ if errorlevel 1 (
 )
 if not exist "node_modules\electron\package.json" (
   echo.
-  echo  Не найден Electron. Сначала один раз запустите «Запуск AELINK.bat».
+  echo  Не найден Electron. Сначала один раз запустите «run-dev.bat».
   pause
   exit /b 1
 )
@@ -33,7 +33,7 @@ echo  ============================================================
 echo   Готово: app\dist-mac\FoxyNet-%VER%-arm64-mac.zip
 echo  ============================================================
 echo.
-echo   Установка на Mac: распакуйте архив и откройте «Установить FoxyNet.command»
+echo   Установка на Mac: распакуйте архив и откройте «Install FoxyNet.command»
 echo   (если macOS не даёт открыть — правый клик → «Открыть»).
 echo.
 explorer "%~dp0app\dist-mac"

@@ -1,9 +1,8 @@
 // Сборка FoxyNet для macOS (Apple Silicon, arm64) на ЛЮБОЙ системе, включая Windows. Без зависимостей — только Node.js.
-// Подход тот же, что в Mirta (scripts/mkmac.js):
-//   берём готовый Electron для Mac (zip с GitHub) и, не распаковывая на диск (Windows теряет служебные ссылки внутри .app),
+//   Берём готовый Electron для Mac (zip с GitHub) и, не распаковывая на диск (Windows теряет служебные ссылки внутри .app),
 //   переписываем архив «на лету»: Electron.app → FoxyNet.app, переименовываем исполняемые файлы и помощников,
 //   правим Info.plist, кладём иконку, приложение (Contents/Resources/app) и движок mihomo для Mac (Contents/Resources/engines).
-// Подпись ставится уже на Mac — «Установить FoxyNet.command» внутри архива. Windows этого сделать не может.
+// Подпись ставится уже на Mac — «Install FoxyNet.command» внутри архива. Windows этого сделать не может.
 //
 // Запуск:  node tools/mkmac.js --out ..\dist-mac\FoxyNet-0.1.0-arm64-mac.zip [--cache <папка кэша>]
 'use strict';
@@ -202,7 +201,7 @@ const INSTALLER = `#!/bin/bash
 # Установка ${NAME}: снимает «карантин», ставит подпись (без неё Apple Silicon не запустит приложение), копирует в «Программы» и открывает.
 cd "$(dirname "$0")" || exit 1
 echo "Ставим ${NAME}…"
-pkill -x ${NAME} 2>/dev/null; pkill -x AELINK 2>/dev/null; sleep 1
+pkill -x ${NAME} 2>/dev/null; sleep 1
 xattr -cr ${NAME}.app
 codesign --force --deep --sign - ${NAME}.app || { echo "Не удалось поставить подпись"; read -n 1 -p "Нажмите любую клавишу…"; exit 1; }
 rm -rf /Applications/${NAME}.app
@@ -292,7 +291,7 @@ async function main() {
   } else console.warn('ВНИМАНИЕ: сборка не на Mac — обход DPI и Telegram-прокси в архив не входят (нужны инструменты macOS)');
   out.file(eng + '/versions.json', JSON.stringify(ver, null, 2), 0o644);
   out.file(eng + '/README.txt', readme, 0o644);
-  out.file(`Установить ${NAME}.command`, INSTALLER, 0o755);
+  out.file(`Install ${NAME}.command`, INSTALLER, 0o755);
   out.close();
   console.log(`Готово: ${OUT}\n  файлов приложения: ${files}, ${(fs.statSync(OUT).size / 1048576).toFixed(0)} МБ`);
 }

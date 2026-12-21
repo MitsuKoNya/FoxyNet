@@ -8,7 +8,7 @@ const EVENTS = ['win-state', 'update-progress',
 
 const inv = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
 
-contextBridge.exposeInMainWorld('aelink', {
+contextBridge.exposeInMainWorld('foxynet', {
   lang: ipcRenderer.sendSync('app:lang'), // 'ru' | 'en'
   platform: process.platform, // 'win32' | 'darwin'
   state: inv('state:get'),

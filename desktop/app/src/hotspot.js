@@ -46,7 +46,7 @@ function Test-Physical($p) {
   if (@(6, 71) -notcontains [int]$na.IanaInterfaceType) { return $false }
   $g = '{' + $na.NetworkAdapterId.ToString() + '}'
   $a = Get-NetAdapter -ErrorAction SilentlyContinue | ? { $_.InterfaceGuid -eq $g } | Select-Object -First 1
-  if ($a -ne $null -and ($a.Name + ' ' + $a.InterfaceDescription) -match 'FoxyNet|AELINK|mihomo|wintun|WireGuard|TAP|Hyper-V|VirtualBox|VMware|Wi-Fi Direct') { return $false }
+  if ($a -ne $null -and ($a.Name + ' ' + $a.InterfaceDescription) -match 'FoxyNet|foxynet|mihomo|wintun|WireGuard|TAP|Hyper-V|VirtualBox|VMware|Wi-Fi Direct') { return $false }
   return $true
 }
 function Ensure-ICS {
@@ -58,7 +58,7 @@ function Get-Manager {
   $cands = @([Windows.Networking.Connectivity.NetworkInformation]::GetInternetConnectionProfile()) + @($all)
   foreach ($p in $cands) {
     if ($p -eq $null) { continue }
-    if ($p.ProfileName -match 'AELINK|mihomo|Meta|wintun') { continue }
+    if ($p.ProfileName -match 'FoxyNet|foxynet|mihomo|Meta|wintun') { continue }
     if (-not (Test-Physical $p)) { continue }
     $lvl = $p.GetNetworkConnectivityLevel()
     if ($lvl -ne 'InternetAccess' -and $lvl -ne 'ConstrainedInternetAccess') { continue }
@@ -72,7 +72,7 @@ function Get-Manager {
   }
   return $null
 }
-# Общий доступ (ICS) должен идти с настоящего подключения, а не с туннеля AELINK/VPN.
+# Общий доступ (ICS) должен идти с настоящего подключения, а не с туннеля FoxyNet/VPN.
 # Если Windows привязала раздачу к другому адаптеру — клиенты бесконечно «получают IP».
 # Проверка: общий доступ включён и для интернета (публичный), и для точки доступа (частный).
 function Test-ICS {
@@ -132,7 +132,7 @@ try {
     $r = Await ($m.StartTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult])
     if ($r.Status -ne 'Success') { Out-J @{ ok = $false; error = ('Windows: ' + $r.Status + ' ' + $r.AdditionalErrorMessage) }; exit }
     Start-Sleep -Seconds 4
-    $fix = if (Test-ICS) { 'служба общего доступа перезапущена — теперь в порядке' } else { 'общий доступ Windows так и не включился — запустите «Починить раздачу Wi-Fi.bat»' }
+    $fix = if (Test-ICS) { 'служба общего доступа перезапущена — теперь в порядке' } else { 'общий доступ Windows (ICS) так и не включился — проверьте его в параметрах Windows' }
   }
   Out-J @{ ok = $true; on = $true; via = $script:PubName; ics = $fix }
 } catch { Out-J @{ ok = $false; error = $_.Exception.Message } }`, 60000);

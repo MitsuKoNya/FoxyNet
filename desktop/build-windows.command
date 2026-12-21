@@ -1,18 +1,18 @@
 #!/bin/bash
-# AELINK — сборка установщика для Windows (.exe) на Mac. Аналог «Собрать установщик.bat».
+# FoxyNet — сборка установщика для Windows (.exe) на Mac. Аналог «build-windows.bat».
 # Rosetta не нужна: electron-builder 26 правит FoxyNet.exe (иконка, версия, права администратора) сам, на JavaScript,
 # а установщик собирается тем же NSIS 3.0.4.1, что на Windows, только makensis свой — для Apple Silicon (mac-tools/makensis,
-# собирается mac-tools/build-makensis.sh). NSIS 3.12 не годится: в Mirta установщик с ним не ставился тихо поверх старой версии.
+# собирается mac-tools/build-makensis.sh). NSIS 3.12 не годится: установщик с ним не ставился тихо поверх старой версии.
 # Инструменты сборки качаются один раз в .cache/electron-builder. Результат — app/dist/FoxyNet-Setup-<версия>.exe.
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here/app" || exit 1
 LOG="$here/build-log.txt"
 export ELECTRON_BUILDER_CACHE="$here/.cache/electron-builder"
 export ELECTRON_CACHE="$here/.cache/electron"
-done_() { echo; [ -z "${AELINK_NO_PAUSE:-}" ] && read -n 1 -s -r -p "Нажмите любую клавишу, чтобы закрыть окно…"; echo; exit "$1"; }
+done_() { echo; [ -z "${FOXYNET_NO_PAUSE:-}" ] && read -n 1 -s -r -p "Нажмите любую клавишу, чтобы закрыть окно…"; echo; exit "$1"; }
 fail() {
   echo; printf '\033[31m %s\033[0m\n' "$1"
-  echo ' Полный журнал: build-log.txt в папке AELINK DEV.'
+  echo ' Полный журнал: build-log.txt в папке desktop.'
   echo ' Если ошибка про загрузку с github.com — попробуйте с включённым VPN.'
   done_ 1
 }
@@ -48,7 +48,7 @@ mkdir -p "$nsis/mac"; cp -f "$mk" "$nsis/mac/makensis"
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
 VER="$(node -p "require('./package.json').version")"
-echo; echo " Собираю FoxyNet $VER... (инструменты берутся из кэша AELINK DEV/.cache)"; echo
+echo; echo " Собираю FoxyNet $VER... (инструменты берутся из кэша сборки .cache)"; echo
 rm -rf dist
 ELECTRON_BUILDER_NSIS_DIR="$nsis" node node_modules/electron-builder/cli.js --win nsis --x64 > "$LOG" 2>&1
 RC=$?
@@ -63,6 +63,6 @@ echo "  Готово: app/dist/FoxyNet-Setup-$VER.exe"
 echo ' ============================================================'
 echo
 echo "  Новая версия: поднимите версию в app/package.json (сейчас $VER) и соберите заново."
-echo '  Сама программа не обновляется — раздайте новый установщик пользователям.'
-[ -z "${AELINK_NO_OPEN:-}" ] && open "$here/app/dist"
+echo '  Затем опубликуйте GitHub Release с установщиком.'
+[ -z "${FOXYNET_NO_OPEN:-}" ] && open "$here/app/dist"
 done_ 0

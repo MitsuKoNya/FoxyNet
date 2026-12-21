@@ -1,10 +1,10 @@
 #!/bin/bash
-# AELINK — сборка для Mac (Apple Silicon) на самом Mac. Аналог «Собрать для Mac.bat».
+# FoxyNet — сборка для Mac (Apple Silicon) на самом Mac. Аналог «build-macos.bat».
 # Electron и mihomo для Mac скачиваются один раз в .cache/mac. Результат — app/dist-mac/FoxyNet-<версия>-arm64-mac.zip.
-# Установка: распаковать архив и открыть «Установить FoxyNet.command».
+# Установка: распаковать архив и открыть «Install FoxyNet.command».
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here/app" || exit 1
-done_() { echo; [ -z "${AELINK_NO_PAUSE:-}" ] && read -n 1 -s -r -p "Нажмите любую клавишу, чтобы закрыть окно…"; echo; exit "$1"; }
+done_() { echo; [ -z "${FOXYNET_NO_PAUSE:-}" ] && read -n 1 -s -r -p "Нажмите любую клавишу, чтобы закрыть окно…"; echo; exit "$1"; }
 fail() {
   echo; printf '\033[31m %s\033[0m\n' "$1"
   echo ' Если ошибка про загрузку с github.com — попробуйте с включённым VPN.'
@@ -25,7 +25,7 @@ echo ' ============================================================'
 echo "  Готово: app/dist-mac/FoxyNet-$VER-arm64-mac.zip"
 echo ' ============================================================'
 echo
-echo '  Установка на Mac: распакуйте архив и откройте «Установить FoxyNet.command»'
+echo '  Установка на Mac: распакуйте архив и откройте «Install FoxyNet.command»'
 echo '  (если macOS не даёт открыть — правый клик → «Открыть»).'
-[ -z "${AELINK_NO_OPEN:-}" ] && open "$here/app/dist-mac"
+[ -z "${FOXYNET_NO_OPEN:-}" ] && open "$here/app/dist-mac"
 done_ 0

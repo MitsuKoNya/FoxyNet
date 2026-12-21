@@ -16,7 +16,7 @@
 | Android TV | `FoxyNet-<версия>-tv.apk` |
 
 - **Windows** — запустить установщик (нужны права администратора для VPN и обхода DPI).
-- **macOS** — распаковать архив и открыть «Установить FoxyNet.command» (если macOS блокирует — правый клик → «Открыть»).
+- **macOS** — распаковать архив и открыть «Install FoxyNet.command» (если macOS блокирует — правый клик → «Открыть»).
 - **Android / Android TV** — установить APK, разрешить установку из неизвестных источников.
 
 ## Возможности
@@ -35,7 +35,8 @@
 FoxyNet/
 ├─ desktop/   исходники и скрипты сборки для Windows и macOS (Electron)
 ├─ android/   исходники Android-приложения (Java, WebView UI, libmihomo, libbyedpi)
-└─ promo/     промо-материалы (RU/EN, 16:9 и квадрат) и шаблон для рендера
+├─ promo/     промо-материалы (RU/EN, 16:9 и квадрат) и шаблон для рендера
+└─ docs/      статический лендинг для GitHub Pages (RU/EN)
 ```
 
 ## Сборка
@@ -44,7 +45,7 @@ FoxyNet/
 
 ```bat
 cd desktop
-Собрать установщик.bat
+build-windows.bat
 ```
 
 Результат — `desktop\app\dist\FoxyNet-Setup-<версия>.exe`.
@@ -53,7 +54,7 @@ cd desktop
 
 ```bash
 cd desktop
-./Собрать\ для\ Mac.command
+./build-macos.command
 ```
 
 Результат — `desktop/app/dist-mac/FoxyNet-<версия>-arm64-mac.zip`.
@@ -68,7 +69,7 @@ export ANDROID_HOME=/path/to/Android/sdk
 ```
 
 APK появятся в `android/app/build/outputs/apk/phone/release/` и `android/app/build/outputs/apk/tv/release/`.
-Скрипт `android/Собрать APK.command` собирает оба APK и копирует их в `android/dist/`.
+Скрипт `android/build-apk.command` собирает оба APK и копирует их в `android/dist/`.
 
 ## Релизы и автообновление
 

@@ -1,6 +1,6 @@
 'use strict';
 // Окно в трее: режимы, Telegram-прокси, открыть, выход
-const API = window.aelink;
+const API = window.foxynet;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let pending = null;
 document.addEventListener('dragstart', e => e.preventDefault());

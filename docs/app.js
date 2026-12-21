@@ -289,6 +289,7 @@
   const langButtons = Array.from(document.querySelectorAll('.lang-btn'));
   const promoImages = Array.from(document.querySelectorAll('img[data-src-ru][data-src-en]'));
   const downloadLinks = Array.from(document.querySelectorAll('[data-download]'));
+  const primaryDownloadLink = document.querySelector('[data-download-primary]');
   const versionElements = Array.from(document.querySelectorAll('[data-release-version]'));
   const releasePill = document.querySelector('.release-pill');
   const metaDescription = document.querySelector('meta[name="description"]');
@@ -313,6 +314,44 @@
 
     return String(languages[0] || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
   }
+
+  function detectDownloadPlatform() {
+    const uaDataPlatform = navigator.userAgentData && typeof navigator.userAgentData.platform === 'string'
+      ? navigator.userAgentData.platform
+      : '';
+    const platform = typeof navigator.platform === 'string' ? navigator.platform : '';
+    const userAgent = typeof navigator.userAgent === 'string' ? navigator.userAgent : '';
+    const allSignals = `${uaDataPlatform} ${platform} ${userAgent}`;
+
+    // Android comes first: its navigator.platform is usually "Linux ...", and TV builds need the TV APK.
+    if (/android/i.test(uaDataPlatform) || /android/i.test(platform) || /android/i.test(userAgent)) {
+      return /tv|leanback/i.test(allSignals) ? 'androidtv' : 'android';
+    }
+
+    // 1. User-Agent Client Hints platform, when the browser exposes it.
+    if (uaDataPlatform) {
+      if (/windows/i.test(uaDataPlatform)) return 'windows';
+      if (/mac/i.test(uaDataPlatform)) return 'macos';
+      if (/linux|cros/i.test(uaDataPlatform)) return 'windows';
+    }
+
+    // 2. navigator.platform, unless the UA already names another desktop OS explicitly.
+    if (/^win/i.test(platform)) return 'windows';
+    if (/^mac/i.test(platform) && !/linux|x11/i.test(userAgent)) return 'macos';
+    if (/linux/i.test(platform)) return 'windows';
+
+    // 3. User-Agent string.
+    if (/windows/i.test(userAgent)) return 'windows';
+    if (/macintosh/i.test(userAgent)
+      || (/mac os x/i.test(userAgent) && !/iphone|ipad|ipod/i.test(userAgent))) {
+      return 'macos';
+    }
+
+    // Linux and unknown platforms fall back to the Windows installer, like the static hero link.
+    return 'windows';
+  }
+
+  const primaryDownloadPlatform = detectDownloadPlatform();
 
   function withVersion(template) {
     return typeof template === 'string' ? template.replace(/\{version\}/g, currentVersion) : '';
@@ -379,6 +418,11 @@
       const url = (downloads && downloads[platform]) || FALLBACK_DOWNLOADS[platform];
       if (url) link.setAttribute('href', url);
     });
+
+    if (primaryDownloadLink) {
+      const url = (downloads && downloads[primaryDownloadPlatform]) || FALLBACK_DOWNLOADS[primaryDownloadPlatform];
+      if (url) primaryDownloadLink.setAttribute('href', url);
+    }
   }
 
   function findAssetUrl(assets, patterns) {

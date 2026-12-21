@@ -48,12 +48,12 @@ const TX={
   hero:['VPN, который<br>выглядит <em>иначе</em>','FoxyNet — минималистичный VPN-клиент в чёрно-белом стиле. Свои ключи и подписки, обход DPI и Telegram-прокси — в одном приложении.',['Windows','macOS','Android','Android TV']],
   features:['Все инструменты<br><em>в одном окне</em>','Маршруты, профили, обход DPI с автоподбором, Telegram-прокси и обновления из GitHub.',['AmneziaWG','VLESS','Hysteria 2','zapret 2.0','TG WS Proxy']],
   android:['FoxyNet<br><em>на телефоне и ТВ</em>','Тот же минималистичный интерфейс, VPN через mihomo и автообновление с GitHub Releases.',['Android 7+','Android TV','ARM64','VPN']],
-  square:['FoxyNet','VPN-клиент для Windows, macOS, Android и Android TV.','']},
+  square:['FoxyNet','VPN-клиент для Windows, macOS, Android и Android TV.',[]]},
  en:{
   hero:['A VPN that<br>looks <em>different</em>','FoxyNet is a minimalist black-and-white VPN client. Your own keys and subscriptions, DPI bypass and Telegram proxy in one app.',['Windows','macOS','Android','Android TV']],
   features:['Every tool<br><em>in one window</em>','Routing, profiles, DPI bypass with auto-pick, Telegram proxy and GitHub updates.',['AmneziaWG','VLESS','Hysteria 2','zapret 2.0','TG WS Proxy']],
   android:['FoxyNet<br><em>on phone and TV</em>','The same minimalist interface, mihomo VPN core and GitHub Releases auto-updates.',['Android 7+','Android TV','ARM64','VPN']],
-  square:['FoxyNet','VPN client for Windows, macOS, Android and Android TV.','']}
+  square:['FoxyNet','VPN client for Windows, macOS, Android and Android TV.',[]]}
 };
 const [h,lead,chips]=TX[L][S]; const st=document.getElementById('st'); st.className='stage '+S;
 const logo='src/foxynet-logo.png', icon='src/foxynet-icon.png';
@@ -66,7 +66,7 @@ ${shots}
 <div class="copy">
  <div class="brand"><img src="${icon}"><b>FOXYNET</b><i>${S==='square'?'VPN':'VPN · '+['hero','features','android'][['hero','features','android'].indexOf(S)]?.toUpperCase()}</i></div>
  <h1>${h}</h1><div class="lead">${lead}</div>
- <div class="chips">${chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+ <div class="chips">${(chips||[]).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
 </div>
 <div class="foot"><img src="${icon}"><span><b>github.com/MitsuKoNya/FoxyNet</b></span></div>`;
 </script></body></html>

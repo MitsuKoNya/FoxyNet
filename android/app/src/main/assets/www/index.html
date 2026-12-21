@@ -107,11 +107,6 @@ button.mini{padding:0;background:none;border:0}
 .home-profile{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:5px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:11px;color:var(--muted);max-width:250px;transition:border-color .15s,color .15s}
 .home-profile:hover{border-color:var(--line2);color:var(--text)}
 .home-profile .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.home-checks{display:flex;align-items:center;gap:7px;margin-top:5px}
-.checks-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.dot{width:7px;height:7px;border-radius:50%;background:#3a3a3a;display:inline-block}
-.dot.g{background:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.75)} .dot.r{background:var(--red)} .dot.y{background:#bdbdbd;animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.3}}
 .adminbar{display:none;align-items:center;justify-content:space-between;gap:8px;position:absolute;top:4px;left:12px;right:56px;padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:#e8e8e8;font-size:10.5px;font-weight:600;z-index:6}
 .adminbar.on{display:flex}
 .adminbar .btn{height:26px;padding:0 9px;font-size:10.5px;border-radius:8px}
@@ -334,11 +329,6 @@ html.fx-capture #app:not(.settings-open) .settings{opacity:0!important;pointer-e
           <span id="v2">00:00:00</span><span>·</span>
           <span>↓ <b id="rx">0 Б</b></span><span>↑ <b id="tx">0 Б</b></span>
         </div>
-        <div class="home-checks" id="checks">
-          <span class="checks-label">YouTube</span><i class="dot"></i>
-          <span class="checks-label" style="margin-left:3px">Discord</span><i class="dot"></i>
-          <span class="checks-label" style="margin-left:3px">Telegram</span><i class="dot"></i>
-        </div>
       </section>
 
       <!-- SETTINGS -->
@@ -430,7 +420,7 @@ html.fx-capture #app:not(.settings-open) .settings{opacity:0!important;pointer-e
               <div class="card">
                 <h3>Стратегия <span class="tag p" data-mac="tpws">zapret</span></h3>
                 <div class="strats" id="strats"></div>
-                <div class="auto desktop-only">
+                <div class="auto">
                   <div class="grow"><div class="t">Автоподбор</div><div class="d" id="autoD">Перебрать стратегии и выбрать ту, с которой открываются YouTube и Discord</div><div class="bar" id="autoBar"><i></i></div></div>
                   <button class="btn ghost" id="autoBtn" onclick="autoPick()">Запустить</button>
                 </div>

@@ -102,7 +102,7 @@ public class FoxyVpnService extends VpnService {
         if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(this, "foxynet_vpn");
         else b = new Notification.Builder(this);
         String text = "dpi".equals(mode) ? "Обход DPI включён" : "VPN подключён";
-        b.setContentTitle("FoxyNet").setContentText(text).setSmallIcon(R.mipmap.ic_launcher).setContentIntent(pi).setOngoing(true);
+        b.setContentTitle("FoxyNet").setContentText(text).setSmallIcon(R.drawable.ic_stat_foxynet).setContentIntent(pi).setOngoing(true);
         return b.build();
     }
 
@@ -148,7 +148,7 @@ public class FoxyVpnService extends VpnService {
             Function4<Integer, String, String, Integer, String> resolverFn = new Function4<Integer, String, String, Integer, String>() {
                 @Override public String invoke(Integer protocol, String source, String target, Integer uid) { return ""; }
             };
-            String err = Clash.INSTANCE.startTUN(fd, protectFn, resolverFn, "foxynet", "mixed", "172.19.0.1/30", "1.1.1.1,8.8.8.8", 1500);
+            String err = Clash.INSTANCE.startTUN(fd, protectFn, resolverFn, "foxynet", "gvisor", "172.19.0.1/30", "1.1.1.1,8.8.8.8", 1500);
             if (err != null && !err.isEmpty()) throw new RuntimeException(err);
             tunnelActive = true;
             state = "on";

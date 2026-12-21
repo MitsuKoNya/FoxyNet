@@ -2,7 +2,7 @@
 /* FoxyNet Android — мост между веб-интерфейсом и нативным VPN-сервисом (libmihomo + ByeDPI). */
 (() => {
   document.body.classList.add('android');
-  const APP_VERSION = '2.1.0';
+  const APP_VERSION = '2.1.1';
   const GITHUB_REPO = 'MitsuKoNya/FoxyNet';
   const GITHUB_URL = 'https://github.com/' + GITHUB_REPO;
   const DPI_PORT = 1081;
@@ -17,10 +17,12 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   const DPI_STRATEGIES = [
-    { id: 'disorder', name: 'Disorder 1', args: ['-d', '1+s'] },
-    { id: 'disorder-ttl', name: 'Disorder 1 + TTL 5', args: ['-d', '1+s', '-t', '5'] },
     { id: 'split', name: 'Split 1', args: ['-s', '1+s'] },
+    { id: 'disorder', name: 'Disorder 1', args: ['-d', '1+s'] },
+    { id: 'split-disorder', name: 'Split + Disorder', args: ['-s', '1+s', '-d', '1+s'] },
     { id: 'fake-disorder', name: 'Fake + Disorder', args: ['-f', '1+s', '-d', '1+s', '-t', '5'] },
+    { id: 'disorder-ttl', name: 'Disorder 1 + TTL 5', args: ['-d', '1+s', '-t', '5'] },
+    { id: 'tlsrec', name: 'TLS Record Split', args: ['-r', '1+s'] },
     { id: 'oob', name: 'OOB 1', args: ['-o', '1+s'] },
     { id: 'disoob', name: 'Disorder + OOB', args: ['-q', '1+s'] },
   ];
@@ -87,6 +89,7 @@
   let starting = false;
   let startMode = 'vpn';
   let startToken = 0;
+  let autopickAbort = false;
   function syncEngine(emit) {
     let ns = { state: 'off', error: '', mode: 'vpn' };
     try { ns = JSON.parse(Native.vpnState()); } catch {}
@@ -124,6 +127,17 @@
       const timer = setTimeout(() => { if (checksPending.has(id)) { checksPending.delete(id); res({ youtube: -1, discord: -1, telegram: -1 }); } }, 17000);
       checksPending.set(id, (obj) => { clearTimeout(timer); res(obj); });
       Native.checkSites(id);
+    });
+  }
+
+  const proxyPending = new Map();
+  window.__foxyProxyCheck = (id, obj) => { const r = proxyPending.get(id); if (r) { proxyPending.delete(id); r(obj); } };
+  function proxyChecks(port) {
+    return new Promise((res) => {
+      const id = rid();
+      const timer = setTimeout(() => { if (proxyPending.has(id)) { proxyPending.delete(id); res({ youtube: -1, discord: -1, telegram: -1, google: -1 }); } }, 8500);
+      proxyPending.set(id, (obj) => { clearTimeout(timer); res(obj); });
+      Native.proxyCheck(id, port);
     });
   }
 
@@ -178,7 +192,7 @@
   function buildVpnConfig(proxy) {
     const routes = { mode: settings.routes.mode, sites: settings.routes.sites, apps: [] };
     const cfg = Core.mcfg.buildConfig({ proxy, routes, controllerPort: 0, secret: 'foxy', strictRoute: false, updPort: null, share: null, hotspot: false });
-    if (cfg.tun) cfg.tun.enable = false;
+    if (cfg.tun) { cfg.tun.enable = false; cfg.tun.stack = 'gvisor'; }
     delete cfg['geodata-mode'];
     delete cfg['geodata-loader'];
     cfg['geo-auto-update'] = false;
@@ -193,7 +207,7 @@
       'external-controller': '127.0.0.1:0', secret: 'foxy',
       'geodata-mode': false, 'geo-auto-update': false,
       profile: { 'store-selected': false, 'store-fake-ip': false },
-      tun: { enable: false, stack: 'mixed', 'auto-route': true, 'auto-detect-interface': true, 'dns-hijack': ['any:53', 'tcp://any:53'] },
+      tun: { enable: false, stack: 'gvisor', 'auto-route': true, 'auto-detect-interface': true, 'dns-hijack': ['any:53', 'tcp://any:53'] },
       dns: androidDns(),
       proxies: [{ name: 'DPI', type: 'socks5', server: '127.0.0.1', port: DPI_PORT, udp: false }],
       rules: [
@@ -201,6 +215,8 @@
         'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve', 'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
         'IP-CIDR,169.254.0.0/16,DIRECT,no-resolve',
         'DOMAIN-SUFFIX,local,DIRECT', 'DOMAIN-SUFFIX,lan,DIRECT',
+        // QUIC (UDP 443) ломает обход DPI — заставляем приложения перейти на TCP TLS
+        'AND,((NETWORK,UDP),(DST-PORT,443)),REJECT',
         'NETWORK,UDP,DIRECT',
         'MATCH,DPI',
       ],
@@ -407,8 +423,40 @@
         return { ok: true, settings: clone(settings) };
       } catch (e) { return { ok: false, error: e && e.message ? e.message : String(e) }; }
     },
-    autopick: async () => ({ ok: false, error: 'Автоподбор DPI пока недоступен на Android' }),
-    autopickStop: async () => {},
+    autopick: async () => {
+      autopickAbort = false;
+      const list = DPI_STRATEGIES;
+      const orig = settings.dpi.strategy;
+      const yaml = JSON.stringify(buildDpiConfig(), null, 2);
+      let found = null, tried = 0;
+      for (let i = 0; i < list.length; i++) {
+        if (autopickAbort) break;
+        emitEvent('autopick-progress', { i, n: list.length, name: list[i].name });
+        settings.dpi.strategy = list[i].id;
+        const r = await startTunnel('dpi', yaml);
+        tried++;
+        if (r.ok) {
+          await sleep(300);
+          let chk = { youtube: -1, discord: -1, telegram: -1, google: -1 };
+          try { chk = await proxyChecks(DPI_PORT); } catch {}
+          if (chk && chk.youtube >= 0) { found = { id: list[i].id, name: list[i].name }; break; }
+        }
+        if (i < list.length - 1) {
+          try { await API.setMode('off'); } catch {}
+          await sleep(250);
+        }
+      }
+      const cancelled = autopickAbort;
+      try { await API.setMode('off'); } catch {}
+      autopickAbort = false;
+      if (found && !cancelled) {
+        settings.dpi.strategy = found.id; saveSettings();
+        return { ok: true, found: { id: found.id, name: found.name }, tried, cancelled: false };
+      }
+      settings.dpi.strategy = orig; saveSettings();
+      return { ok: true, found: null, tried, cancelled };
+    },
+    autopickStop: async () => { autopickAbort = true; },
     updateIpset: async () => ({ ok: false, error: 'Список IP не используется на Android' }),
     updateGeo: async () => ({ ok: false, error: 'Списки сайтов встроены в приложение Android' }),
     pickExe: async () => null,

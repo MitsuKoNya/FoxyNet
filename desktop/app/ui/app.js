@@ -16,7 +16,7 @@ const MAC = (window.aelink && window.aelink.platform === 'darwin') || new URLSea
 if (MAC) { document.body.classList.add('mac'); $$('[data-mac]').forEach(el => { el.textContent = el.dataset.mac; }); }
 translateDom();
 
-let ST = null, PINGS = {}, WANT = null, BUSY = false, MODE_SEQ = 0, picking = false, statTimer = null, clockTimer = null, checkTimer = null, checkSeq = 0;
+let ST = null, PINGS = {}, WANT = null, BUSY = false, MODE_SEQ = 0, picking = false, statTimer = null, clockTimer = null;
 
 function toast(t) { const e = $('#toast'); e.textContent = tm(t); e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); }
 function log(cls, msg) {
@@ -444,7 +444,7 @@ function renderEngine(s) {
   ST.engine = s;
   const home = $('#homeView');
   const mode = WANT || (s.status === 'connecting' || s.status === 'on' ? s.mode : 'off');
-  clearInterval(statTimer); clearInterval(clockTimer); clearInterval(checkTimer); checkTimer = null;
+  clearInterval(statTimer); clearInterval(clockTimer);
   stopPulse(); pulseTargetDown = 0; pulseTargetUp = 0;
   home.classList.remove('active', 'active-dpi', 'connecting', 'err');
   const connecting = s.status === 'connecting' || (WANT && WANT !== 'off');
@@ -461,7 +461,6 @@ function renderEngine(s) {
     stS.textContent = m === 'vpn' ? (activeItem() ? t(activeItem().label || '') + ' · ' + (activeItem().name || '') : '') : stratName(ST.settings.dpi.strategy);
     cap.textContent = t('Отмена');
     v1.textContent = m === 'vpn' ? 'VPN' : 'DPI';
-    checkSeq++; checkStates = {}; dots('y');
   } else if (s.status === 'on') {
     stT.innerHTML = '<span class="g">' + (s.mode === 'vpn' ? t('VPN подключён') : t('Обход DPI активен')) + '</span>';
     stS.textContent = s.mode === 'vpn' ? t(RT_SUB[ST.settings.routes.mode]) + (activeItem() ? ' · ' + (activeItem().name || '') : '') : t('Стратегия: {0}', stratName(s.strategy || ST.settings.dpi.strategy));
@@ -490,60 +489,15 @@ function renderEngine(s) {
       }
     };
     pull(); statTimer = setInterval(pull, 1200);
-    if (!picking) {
-      runChecks(false, 0);
-      checkTimer = setInterval(() => runChecks(true, 0), 15000);
-    }
   } else {
     stT.textContent = s.status === 'error' ? t('Ошибка') : t('Отключено');
     stS.textContent = s.status === 'error' ? tm(s.error) : t('Трафик идёт напрямую');
     cap.textContent = t('Включить VPN');
     v1.textContent = '—'; v2.textContent = '00:00:00'; rx.textContent = tx.textContent = '0 ' + t('Б');
-    checkSeq++; checkStates = {}; dots('');
   }
   renderDpiToggle();
 }
 function glow(on) { const g1 = $('#g1'), g2 = $('#g2'); if (!g1 || !g2) return; g1.style.opacity = on ? .7 : .45; g2.style.opacity = on ? .5 : .28; g1.style.background = on ? '#555555' : '#444444'; }
-function dots(c) { $$('#checks .dot').forEach(d => d.className = 'dot ' + c); }
-let checkStates = {};
-async function runChecks(silent = false, retry = 0) {
-  const seq = ++checkSeq;
-  if (!silent) dots('y');
-  let r;
-  try { r = await API.checks(); } catch { r = {}; }
-  if (seq !== checkSeq || !ST || ST.engine.status !== 'on') return;
-  const ids = ['youtube', 'discord', 'telegram'];
-  let bad = 0;
-  $$('#checks .dot').forEach((d, i) => {
-    const id = ids[i];
-    const v = r[id];
-    const ok = typeof v === 'number' && v >= 0;
-    const st = checkStates[id] || { ok: null, fails: 0 };
-    if (ok) {
-      st.ok = true; st.fails = 0;
-      st.latency = v;
-    } else {
-      st.fails++;
-      // одиночный сбой не считаем недоступностью: даём повторной проверке подтвердить
-      if (st.ok !== true || st.fails >= 2) { st.ok = false; bad++; }
-      else bad++;
-    }
-    checkStates[id] = st;
-    if (st.ok === true) {
-      d.className = 'dot g';
-      d.title = st.latency != null ? t('{0} мс', st.latency) : '';
-    } else if (st.ok === false) {
-      d.className = 'dot r';
-      d.title = t('не открывается');
-    } else {
-      d.className = 'dot y';
-    }
-  });
-  if (bad && retry < 2) {
-    setTimeout(() => { if (seq === checkSeq && ST && ST.engine.status === 'on') runChecks(true, retry + 1); }, 2200);
-  }
-}
-
 /* ---------------- профили ---------------- */
 const allItems = () => ST.profiles.groups.flatMap(g => g.items);
 const activeItem = () => ST && (allItems().find(i => i.id === ST.profiles.active) || allItems()[0]);

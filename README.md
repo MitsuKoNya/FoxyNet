@@ -80,6 +80,16 @@ APK появятся в `android/app/build/outputs/apk/phone/release/` и `andro
 - `FoxyNet-<версия>-phone.apk`
 - `FoxyNet-<версия>-tv.apk`
 
+## Лицензия и авторство
+
+Исходный код FoxyNet распространяется под **GNU General Public License v3.0** (файл [`LICENSE`](LICENSE)).
+При использовании, изменении или распространении кода сохраняйте уведомление об авторстве
+(© 2026 MitsuKoNya, https://github.com/MitsuKoNya/FoxyNet) и ссылку на оригинальный репозиторий;
+производные работы должны распространяться под той же лицензией GPL-3.0.
+
+Используемые сторонние компоненты (mihomo, ByeDPI, zapret, TG WS Proxy, Manrope и др.)
+распространяются под своими лицензиями — см. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), [`NOTICE`](NOTICE).
+
 ## Лицензии и благодарности
 
 - [mihomo](https://github.com/MetaCubeX/mihomo) и [libmihomo](https://github.com/oviron/libmihomo) — VPN-ядро.

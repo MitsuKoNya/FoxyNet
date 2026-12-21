@@ -1,7 +1,7 @@
 {
   "name": "foxynet",
   "productName": "FoxyNet",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "VPN-клиент для Windows, macOS, Android и Android TV",
   "main": "main.js",
   "author": "MitsuKoNya",

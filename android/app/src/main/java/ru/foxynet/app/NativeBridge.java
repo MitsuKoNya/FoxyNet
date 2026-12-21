@@ -12,7 +12,15 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
+import java.net.Socket;
 import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -101,7 +109,7 @@ public class NativeBridge {
             c.setInstanceFollowRedirects(true);
             c.setConnectTimeout(15000);
             c.setReadTimeout(120000);
-            c.setRequestProperty("User-Agent", "FoxyNet/2.1.0 Android");
+            c.setRequestProperty("User-Agent", "FoxyNet/2.1.1 Android");
             int code = c.getResponseCode();
             if (code < 200 || code >= 400) throw new RuntimeException("HTTP " + code);
             InputStream is = c.getInputStream();
@@ -187,7 +195,7 @@ public class NativeBridge {
         c.setConnectTimeout(9000);
         c.setReadTimeout(15000);
         c.setRequestMethod("GET");
-        c.setRequestProperty("User-Agent", "FoxyNet/2.1.0 Android");
+        c.setRequestProperty("User-Agent", "FoxyNet/2.1.1 Android");
         c.setRequestProperty("Accept", "*/*");
         try {
             int code = c.getResponseCode();
@@ -218,7 +226,7 @@ public class NativeBridge {
             c.setConnectTimeout(7000);
             c.setReadTimeout(7000);
             c.setRequestMethod("GET");
-            c.setRequestProperty("User-Agent", "FoxyNet/2.1.0 Android");
+            c.setRequestProperty("User-Agent", "FoxyNet/2.1.1 Android");
             c.setRequestProperty("Cache-Control", "no-cache");
             int code = c.getResponseCode();
             try { InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream(); if (is != null) is.close(); } catch (Throwable ignored) {}
@@ -227,6 +235,72 @@ public class NativeBridge {
         } catch (Throwable t) {
             return -1;
         } finally { if (c != null) c.disconnect(); }
+    }
+
+    private static int checkHttpsViaProxy(String host, String path, int port, boolean accept3xx) {
+        long t0 = System.currentTimeMillis();
+        Socket raw = null; SSLSocket ssl = null;
+        try {
+            Proxy proxy = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress("127.0.0.1", port));
+            raw = new Socket(proxy);
+            raw.connect(InetSocketAddress.createUnresolved(host, 443), 2800);
+            raw.setSoTimeout(3200);
+            SSLSocketFactory f = (SSLSocketFactory) SSLSocketFactory.getDefault();
+            ssl = (SSLSocket) f.createSocket(raw, host, 443, true);
+            ssl.setSoTimeout(3200);
+            ssl.startHandshake();
+            OutputStream os = ssl.getOutputStream();
+            String req = "GET " + path + " HTTP/1.1\r\nHost: " + host + "\r\nUser-Agent: FoxyNet/2.1.1 Android\r\nAccept: */*\r\nConnection: close\r\n\r\n";
+            os.write(req.getBytes("UTF-8")); os.flush();
+            BufferedReader br = new BufferedReader(new InputStreamReader(ssl.getInputStream(), "UTF-8"));
+            String line = br.readLine();
+            if (line == null) return -1;
+            String[] parts = line.split(" ");
+            if (parts.length < 2) return -1;
+            int code = Integer.parseInt(parts[1]);
+            boolean ok = code >= 200 && code < (accept3xx ? 400 : 300);
+            return ok ? (int) (System.currentTimeMillis() - t0) : -1;
+        } catch (Throwable t) {
+            return -1;
+        } finally {
+            try { if (ssl != null) ssl.close(); } catch (Throwable ignored) {}
+            try { if (raw != null) raw.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    @JavascriptInterface
+    public void proxyCheck(final String id, final int port) {
+        new Thread(() -> {
+            final long[] res = new long[]{-1, -1, -1, -1};
+            final CountDownLatch latch = new CountDownLatch(4);
+            for (int i = 0; i < 4; i++) {
+                final int idx = i;
+                new Thread(() -> {
+                    try {
+                        if (idx == 0) {
+                            int a = checkHttpsViaProxy("www.youtube.com", "/generate_204", port, false);
+                            int b = a >= 0 ? checkHttpsViaProxy("redirector.googlevideo.com", "/generate_204", port, false) : -1;
+                            res[0] = (a >= 0 && b >= 0) ? (a + b) : -1;
+                        } else if (idx == 1) {
+                            res[1] = checkHttpsViaProxy("discord.com", "/api/v9/gateway", port, false);
+                        } else if (idx == 2) {
+                            res[2] = checkHttpsViaProxy("telegram.org", "/", port, true);
+                        } else {
+                            res[3] = checkHttpsViaProxy("www.google.com", "/generate_204", port, false);
+                        }
+                    } finally { latch.countDown(); }
+                }).start();
+            }
+            try { latch.await(8, TimeUnit.SECONDS); } catch (Throwable ignored) {}
+            try {
+                JSONObject o = new JSONObject();
+                o.put("youtube", res[0]);
+                o.put("discord", res[1]);
+                o.put("telegram", res[2]);
+                o.put("google", res[3]);
+                callback("__foxyProxyCheck", id, o.toString());
+            } catch (Throwable ignored) {}
+        }, "foxy-proxy-check").start();
     }
 
     @JavascriptInterface

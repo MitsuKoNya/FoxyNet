@@ -7,26 +7,26 @@
   const translations = {
     ru: {
       'meta.title': 'FoxyNet — минималистичный VPN-клиент для Windows, macOS, Android и Android TV',
-      'meta.description': 'FoxyNet 2.1.1 — чёрно-белый VPN-клиент с профилями и подписками, гибкими маршрутами, обходом DPI и раздельным VPN на Android. Скачать для Windows, macOS, Android и Android TV.',
+      'meta.description': 'FoxyNet {version} — чёрно-белый VPN-клиент с профилями и подписками, гибкими маршрутами, обходом DPI и раздельным VPN на Android. Скачать для Windows, macOS, Android и Android TV.',
       'og.title': 'FoxyNet — VPN, который выглядит иначе',
-      'og.description': 'Минималистичный чёрно-белый VPN-клиент для Windows, macOS, Android и Android TV. Версия 2.1.1.',
+      'og.description': 'Минималистичный чёрно-белый VPN-клиент для Windows, macOS, Android и Android TV. Версия {version}.',
 
       'a11y.skip': 'Перейти к содержанию',
       'a11y.brand': 'FoxyNet — на главную',
       'a11y.nav': 'Основная навигация',
       'a11y.lang': 'Язык сайта',
-      'a11y.downloadHero': 'Скачать FoxyNet 2.1.1 с GitHub Releases',
+      'a11y.downloadHero': 'Скачать FoxyNet {version} с GitHub Releases',
       'a11y.githubHero': 'Открыть FoxyNet на GitHub',
       'a11y.platforms': 'Поддерживаемые платформы',
       'a11y.stats': 'FoxyNet в цифрах',
       'a11y.protocols': 'Поддерживаемые протоколы',
-      'a11y.dlWindows': 'Скачать FoxyNet для Windows с GitHub Releases',
-      'a11y.dlMacos': 'Скачать FoxyNet для macOS с GitHub Releases',
-      'a11y.dlAndroid': 'Скачать FoxyNet для Android с GitHub Releases',
-      'a11y.dlAndroidTv': 'Скачать FoxyNet для Android TV с GitHub Releases',
-      'a11y.releases': 'Открыть релизы FoxyNet на GitHub',
+      'a11y.dlWindows': 'Скачать FoxyNet {version} для Windows с GitHub Releases',
+      'a11y.dlMacos': 'Скачать FoxyNet {version} для macOS с GitHub Releases',
+      'a11y.dlAndroid': 'Скачать FoxyNet {version} для Android с GitHub Releases',
+      'a11y.dlAndroidTv': 'Скачать FoxyNet {version} для Android TV с GitHub Releases',
+      'a11y.releases': 'Открыть все релизы FoxyNet на GitHub',
       'a11y.sourceGithub': 'Открыть репозиторий MitsuKoNya/FoxyNet на GitHub',
-      'a11y.sourceReleases': 'Открыть релизы FoxyNet на GitHub',
+      'a11y.sourceReleases': 'Открыть все релизы FoxyNet на GitHub',
       'a11y.licenseText': 'Открыть текст лицензии GNU GPL v3.0 на GitHub',
       'a11y.licenseNotice': 'Открыть уведомление об авторстве на GitHub',
       'a11y.thirdParty': 'Открыть список сторонних компонентов на GitHub',
@@ -36,7 +36,8 @@
       'nav.license': 'Лицензия',
       'nav.github': 'GitHub',
 
-      'hero.badge': 'Версия 2.1.1 уже доступна',
+      'hero.badgePrefix': 'Версия',
+      'hero.badgeSuffix': 'уже доступна',
       'hero.title1': 'VPN, который',
       'hero.title2': 'выглядит иначе',
       'hero.lead': 'Минималистичный чёрно-белый VPN-клиент для Windows, macOS, Android и Android TV. Свои профили и подписки, гибкие маршруты и обход DPI — всё в одном приложении.',
@@ -81,7 +82,8 @@
 
       'download.eyebrow': 'Скачать',
       'download.title': 'Один клиент. Четыре платформы.',
-      'download.lead': 'Актуальная версия — 2.1.1. Выберите свою платформу и скачайте сборку со страницы релизов на GitHub.',
+      'download.leadPrefix': 'Актуальная версия —',
+      'download.leadSuffix': '. Выберите свою платформу — сборка скачается напрямую с GitHub Releases.',
 
       'download.windows.meta': 'Установщик',
       'download.windows.desc': 'Запустите установщик и следуйте подсказкам мастера. Для работы VPN и обхода DPI приложению понадобятся права администратора.',
@@ -99,8 +101,9 @@
       'download.androidtv.desc': 'Скачайте APK для Android TV, установите его на телевизор или приставку и разрешите установку из неизвестных источников.',
       'download.androidtv.cta': 'Скачать для Android TV',
 
-      'download.footnote': 'Все сборки версии 2.1.1 и предыдущие релизы — на GitHub',
-      'download.footnoteLink': 'Открыть релизы',
+      'download.footnotePrefix': 'Сборка скачается напрямую с GitHub Releases · версия',
+      'download.footnoteSuffix': 'обновляется автоматически',
+      'download.footnoteLink': 'Все релизы',
 
       'source.eyebrow': 'Исходники и сборка',
       'source.title': 'Открытый код. Понятная сборка.',
@@ -128,6 +131,16 @@
       'license.actions.notice': 'Уведомление об авторстве',
       'license.actions.thirdParty': 'Сторонние компоненты',
 
+      'motion.eyebrow': 'В движении',
+      'motion.title': 'Из пикселей — в целый клиент.',
+      'motion.lead': 'Логотип FoxyNet собирается из пикселей прямо в браузере, а соседний ASCII-терминал добавляет цифровой ритм — всё на чистом JS, без тяжёлых библиотек.',
+      'motion.canvas.label': 'Сборка логотипа',
+      'motion.canvas.alt': 'Логотип FoxyNet: силуэт лисы и надпись FoxyNet',
+      'motion.canvas.caption': 'Логотип собирается из пикселей при появлении блока на экране и продолжает тихо мерцать.',
+      'motion.ascii.live': 'LIVE',
+      'motion.ascii.prompt': 'собрать логотип --live',
+      'motion.ascii.caption': 'ASCII-волна обновляется 18 раз в секунду и остаётся лёгкой даже на телефоне.',
+
       'footer.releases': 'Релизы',
       'footer.top': 'Наверх',
       'footer.licenseAria': 'Открыть файл LICENSE на GitHub',
@@ -136,26 +149,26 @@
 
     en: {
       'meta.title': 'FoxyNet — a minimalist VPN client for Windows, macOS, Android and Android TV',
-      'meta.description': 'FoxyNet 2.1.1 is a black-and-white VPN client with profiles and subscriptions, flexible routing, DPI bypass and split tunneling on Android. Download it for Windows, macOS, Android and Android TV.',
+      'meta.description': 'FoxyNet {version} is a black-and-white VPN client with profiles and subscriptions, flexible routing, DPI bypass and split tunneling on Android. Download it for Windows, macOS, Android and Android TV.',
       'og.title': 'FoxyNet — A VPN that looks different',
-      'og.description': 'A minimalist black-and-white VPN client for Windows, macOS, Android and Android TV. Version 2.1.1.',
+      'og.description': 'A minimalist black-and-white VPN client for Windows, macOS, Android and Android TV. Version {version}.',
 
       'a11y.skip': 'Skip to content',
       'a11y.brand': 'FoxyNet — home',
       'a11y.nav': 'Main navigation',
       'a11y.lang': 'Site language',
-      'a11y.downloadHero': 'Download FoxyNet 2.1.1 from GitHub Releases',
+      'a11y.downloadHero': 'Download FoxyNet {version} from GitHub Releases',
       'a11y.githubHero': 'Open FoxyNet on GitHub',
       'a11y.platforms': 'Supported platforms',
       'a11y.stats': 'FoxyNet at a glance',
       'a11y.protocols': 'Supported protocols',
-      'a11y.dlWindows': 'Download FoxyNet for Windows from GitHub Releases',
-      'a11y.dlMacos': 'Download FoxyNet for macOS from GitHub Releases',
-      'a11y.dlAndroid': 'Download FoxyNet for Android from GitHub Releases',
-      'a11y.dlAndroidTv': 'Download FoxyNet for Android TV from GitHub Releases',
-      'a11y.releases': 'Open FoxyNet releases on GitHub',
+      'a11y.dlWindows': 'Download FoxyNet {version} for Windows from GitHub Releases',
+      'a11y.dlMacos': 'Download FoxyNet {version} for macOS from GitHub Releases',
+      'a11y.dlAndroid': 'Download FoxyNet {version} for Android from GitHub Releases',
+      'a11y.dlAndroidTv': 'Download FoxyNet {version} for Android TV from GitHub Releases',
+      'a11y.releases': 'Open all FoxyNet releases on GitHub',
       'a11y.sourceGithub': 'Open the MitsuKoNya/FoxyNet repository on GitHub',
-      'a11y.sourceReleases': 'Open FoxyNet releases on GitHub',
+      'a11y.sourceReleases': 'Open all FoxyNet releases on GitHub',
       'a11y.licenseText': 'Open the GNU GPL v3.0 license text on GitHub',
       'a11y.licenseNotice': 'Open the attribution notice on GitHub',
       'a11y.thirdParty': 'Open the third-party notices on GitHub',
@@ -165,7 +178,8 @@
       'nav.license': 'License',
       'nav.github': 'GitHub',
 
-      'hero.badge': 'Version 2.1.1 is out now',
+      'hero.badgePrefix': 'Version',
+      'hero.badgeSuffix': 'is out now',
       'hero.title1': 'A VPN that',
       'hero.title2': 'looks different',
       'hero.lead': 'A minimalist black-and-white VPN client for Windows, macOS, Android and Android TV. Your own profiles and subscriptions, flexible routing and DPI bypass — all in one app.',
@@ -210,7 +224,8 @@
 
       'download.eyebrow': 'Download',
       'download.title': 'One client. Four platforms.',
-      'download.lead': 'The current version is 2.1.1. Pick your platform and download the build from GitHub Releases.',
+      'download.leadPrefix': 'The current version is',
+      'download.leadSuffix': '. Pick your platform — the build downloads directly from GitHub Releases.',
 
       'download.windows.meta': 'Installer',
       'download.windows.desc': 'Run the installer and follow the setup wizard. The app needs administrator rights for the VPN and DPI bypass.',
@@ -228,8 +243,9 @@
       'download.androidtv.desc': 'Download the Android TV APK, install it on your TV or set-top box, and allow installs from unknown sources.',
       'download.androidtv.cta': 'Download for Android TV',
 
-      'download.footnote': 'All 2.1.1 builds and previous releases are on GitHub',
-      'download.footnoteLink': 'View releases',
+      'download.footnotePrefix': 'Builds download directly from GitHub Releases · version',
+      'download.footnoteSuffix': 'updates automatically',
+      'download.footnoteLink': 'All releases',
 
       'source.eyebrow': 'Source & build',
       'source.title': 'Open code. Clear builds.',
@@ -257,6 +273,16 @@
       'license.actions.notice': 'Attribution notice',
       'license.actions.thirdParty': 'Third-party notices',
 
+      'motion.eyebrow': 'In motion',
+      'motion.title': 'From pixels to a single client.',
+      'motion.lead': 'The FoxyNet logo assembles from pixels right in your browser, while the ASCII terminal next to it adds a digital rhythm — all in vanilla JS, with no heavy libraries.',
+      'motion.canvas.label': 'Logo assembly',
+      'motion.canvas.alt': 'FoxyNet logo: a fox head and the FoxyNet wordmark',
+      'motion.canvas.caption': 'The logo assembles from pixels as the block enters the viewport, then keeps quietly shimmering.',
+      'motion.ascii.live': 'LIVE',
+      'motion.ascii.prompt': 'assemble logo --live',
+      'motion.ascii.caption': 'The ASCII wave refreshes 18 times a second and stays light even on a phone.',
+
       'footer.releases': 'Releases',
       'footer.top': 'Back to top',
       'footer.licenseAria': 'Open the LICENSE file on GitHub',
@@ -264,9 +290,27 @@
     }
   };
 
+  const RELEASE_API_URL = 'https://api.github.com/repos/MitsuKoNya/FoxyNet/releases/latest';
+  const FALLBACK_VERSION = '2.1.1';
+  const FALLBACK_DOWNLOADS = {
+    windows: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-Setup-2.1.1.exe',
+    macos: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.1-arm64-mac.zip',
+    android: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.1-phone.apk',
+    androidtv: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.1-tv.apk'
+  };
+  const DOWNLOAD_PATTERNS = {
+    windows: [/^FoxyNet-Setup-.*\.exe$/i],
+    macos: [/^FoxyNet-.*-arm64-mac\.zip$/i, /^FoxyNet-.*mac.*\.zip$/i],
+    android: [/^FoxyNet-.*-phone\.apk$/i],
+    androidtv: [/^FoxyNet-.*-tv\.apk$/i]
+  };
+
   const root = document.documentElement;
   const langButtons = Array.from(document.querySelectorAll('.lang-btn'));
   const promoImages = Array.from(document.querySelectorAll('img[data-src-ru][data-src-en]'));
+  const downloadLinks = Array.from(document.querySelectorAll('[data-download]'));
+  const versionElements = Array.from(document.querySelectorAll('[data-release-version]'));
+  const releasePill = document.querySelector('.release-pill');
   const metaDescription = document.querySelector('meta[name="description"]');
   const ogTitle = document.querySelector('meta[property="og:title"]');
   const ogDescription = document.querySelector('meta[property="og:description"]');
@@ -290,6 +334,10 @@
     return String(languages[0] || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
   }
 
+  function withVersion(template) {
+    return typeof template === 'string' ? template.replace(/\{version\}/g, currentVersion) : '';
+  }
+
   function applyLanguage(lang) {
     const dict = translations[lang];
     if (!dict) return;
@@ -300,14 +348,14 @@
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       const value = dict[element.dataset.i18n];
       if (typeof value === 'string') {
-        element.textContent = value;
+        element.textContent = withVersion(value);
       }
     });
 
     document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
       const value = dict[element.dataset.i18nAriaLabel];
       if (typeof value === 'string') {
-        element.setAttribute('aria-label', value);
+        element.setAttribute('aria-label', withVersion(value));
       }
     });
 
@@ -319,14 +367,14 @@
         image.setAttribute('src', nextSrc);
       }
       if (nextAlt) {
-        image.setAttribute('alt', nextAlt);
+        image.setAttribute('alt', withVersion(nextAlt));
       }
     });
 
     document.title = dict['meta.title'] || document.title;
-    if (metaDescription) metaDescription.setAttribute('content', dict['meta.description'] || '');
+    if (metaDescription) metaDescription.setAttribute('content', withVersion(dict['meta.description'] || ''));
     if (ogTitle) ogTitle.setAttribute('content', dict['og.title'] || '');
-    if (ogDescription) ogDescription.setAttribute('content', dict['og.description'] || '');
+    if (ogDescription) ogDescription.setAttribute('content', withVersion(dict['og.description'] || ''));
 
     langButtons.forEach((button) => {
       const isActive = button.dataset.lang === lang;
@@ -335,8 +383,54 @@
     });
   }
 
+  function applyVersion(version) {
+    if (typeof version !== 'string' || !version) return;
+
+    currentVersion = version;
+    versionElements.forEach((element) => {
+      element.textContent = currentVersion;
+    });
+    applyLanguage(currentLang);
+  }
+
+  function setDownloadLinks(downloads) {
+    downloadLinks.forEach((link) => {
+      const platform = link.dataset.download;
+      const url = (downloads && downloads[platform]) || FALLBACK_DOWNLOADS[platform];
+      if (url) link.setAttribute('href', url);
+    });
+  }
+
+  function findAssetUrl(assets, patterns) {
+    if (!Array.isArray(assets)) return '';
+
+    for (const pattern of patterns) {
+      const asset = assets.find((item) => item
+        && typeof item.name === 'string'
+        && pattern.test(item.name)
+        && typeof item.browser_download_url === 'string'
+        && /^https:\/\//i.test(item.browser_download_url));
+
+      if (asset) return asset.browser_download_url;
+    }
+
+    return '';
+  }
+
+  function resolveDownloads(assets) {
+    const downloads = {};
+
+    Object.keys(DOWNLOAD_PATTERNS).forEach((platform) => {
+      downloads[platform] = findAssetUrl(assets, DOWNLOAD_PATTERNS[platform]) || FALLBACK_DOWNLOADS[platform];
+    });
+
+    return downloads;
+  }
+
   let currentLang = detectLang();
-  applyLanguage(currentLang);
+  let currentVersion = FALLBACK_VERSION;
+  setDownloadLinks(FALLBACK_DOWNLOADS);
+  applyVersion(FALLBACK_VERSION);
 
   langButtons.forEach((button) => {
     button.addEventListener('click', () => {
@@ -386,6 +480,42 @@
       applyLanguage(nextLang);
     }
   });
+
+  // Pull the latest release once on page load. On any failure the static 2.1.1 fallback stays active.
+  async function loadLatestRelease() {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 8000) : null;
+
+    try {
+      const response = await fetch(RELEASE_API_URL, {
+        headers: { Accept: 'application/vnd.github+json' },
+        cache: 'no-store',
+        ...(controller ? { signal: controller.signal } : {})
+      });
+
+      if (!response.ok) throw new Error(`GitHub API responded with ${response.status}`);
+
+      const release = await response.json();
+      const version = release && typeof release.tag_name === 'string'
+        ? release.tag_name.trim().replace(/^v/i, '')
+        : '';
+
+      if (!version) throw new Error('Latest release has no version');
+
+      applyVersion(version);
+      setDownloadLinks(resolveDownloads(release.assets));
+
+      if (releasePill && typeof release.html_url === 'string' && /^https:\/\//i.test(release.html_url)) {
+        releasePill.setAttribute('href', release.html_url);
+      }
+    } catch (error) {
+      // Offline, rate limit or API error: keep fallback version and direct download links.
+    } finally {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    }
+  }
+
+  loadLatestRelease();
 
   // Reveal on scroll. Without JavaScript (or with reduced motion) everything stays visible.
   const revealItems = Array.from(document.querySelectorAll('.reveal'));

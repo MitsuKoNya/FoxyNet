@@ -3,7 +3,7 @@
 # Electron для Mac запускает приложение прямо из папки app: изменили код — закрыли FoxyNet, запустили снова.
 # Electron для Mac той же версии, что в app/node_modules/electron, берётся из .cache/mac (его же использует build-macos.command),
 # при необходимости скачивается один раз с GitHub (~120 МБ).
-# Настройки, профили и движок VPN — общие с установленным FoxyNet, поэтому запущенный FoxyNet сначала закройте.
+# Настройки, профили и движок VPN — общие с установленным FoxyNet, поэтому установленный FoxyNet сначала закройте.
 # Права администратора для VPN macOS спросит сама, при первом подключении.
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here/app" || exit 1
@@ -33,7 +33,7 @@ fi
 # обход DPI (tpws) и Telegram-прокси для Mac — в кэш, один раз
 node tools/mkmac.js --dev-engines --cache "$cache" || fail 'Не удалось подготовить tpws и TG WS Proxy (нужны инструменты Xcode: xcode-select --install).'
 
-if pgrep -x FoxyNet >/dev/null; then fail 'Установленный FoxyNet запущен — закройте его (значок в строке меню → Выход) и запустите снова.'; fi
+if pgrep -x FoxyNet >/dev/null || pgrep -x FoxyNet >/dev/null; then fail 'Установленный FoxyNet (или старый FoxyNet) запущен — закройте его (значок в строке меню → Выход) и запустите снова.'; fi
 
 echo
 echo " Запускаю FoxyNet $(node -p "require('./package.json').version") без сборки (Electron $EV)... Ошибки будут видны здесь."

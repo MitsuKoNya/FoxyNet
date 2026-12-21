@@ -49,7 +49,7 @@ if not exist "node_modules\electron\dist\electron.exe" (
 for /f "usebackq delims=" %%v in (`node -p "require('./package.json').version"`) do set "VER=%%v"
 
 echo.
-echo  Собираю FoxyNet %VER%... (инструменты берутся из кэша сборки .cache)
+echo  Собираю FoxyNet %VER%... (инструменты берутся из кэша desktop\.cache)
 echo.
 if exist "dist" rmdir /s /q "dist"
 call npx electron-builder --win nsis > "%LOG%" 2>&1
@@ -65,7 +65,7 @@ echo   Готово: app\dist\FoxyNet-Setup-%VER%.exe
 echo  ============================================================
 echo.
 echo   Новая версия: поднимите версию в app\package.json (сейчас %VER%) и соберите заново.
-echo   Затем опубликуйте GitHub Release с установщиком.
+echo   Сама программа не обновляется — раздайте новый установщик пользователям.
 echo.
 explorer "%~dp0app\dist"
 pause

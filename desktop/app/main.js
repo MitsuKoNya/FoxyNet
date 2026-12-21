@@ -607,6 +607,23 @@ ipcMain.handle('dpi:update-ipset', wrap(async () => { const count = await withVp
 
 // ---------- IPC: обновления ----------
 ipcMain.handle('updates:run', wrap(async () => ({ results: await runUpdates(true), components: components.info() })));
+ipcMain.handle('app:update-check', wrap(async () => {
+  if (!appUpdate) return { update: null };
+  const u = await appUpdate.check();
+  if (u.status !== 'available' || !u.asset) return { update: null };
+  return { update: { version: u.version, size: u.asset.size || 0, notes: u.notes || '', url: GITHUB_URL } };
+}));
+ipcMain.handle('app:update-install', wrap(async () => {
+  if (!appUpdate) throw new Error(L('Автообновление недоступно', 'Auto-update is unavailable'));
+  const u = await appUpdate.check();
+  if (u.status !== 'available' || !u.asset) return { installed: false };
+  if (!app.isPackaged) throw new Error(L('Установка обновления доступна только в собранной версии', 'Update installation is only available in the packaged app'));
+  send('engine-log', { level: 'info', msg: L(`Обновление FoxyNet: доступна версия ${u.version}, скачиваю…`, `FoxyNet update: version ${u.version} available, downloading…`) });
+  const file = await appUpdate.download(u.asset, directFetch, (got, total) => send('update-progress', { name: 'app', got, total }));
+  send('engine-log', { level: 'ok', msg: L(`Обновление FoxyNet ${u.version} скачано`, `FoxyNet update ${u.version} downloaded`) });
+  appUpdate.install(file, app);
+  return { started: true, version: u.version };
+}));
 ipcMain.handle('updates:answer', (_e, choice) => { autoupd.answer(choice); });
 
 // ---------- IPC: Telegram ----------

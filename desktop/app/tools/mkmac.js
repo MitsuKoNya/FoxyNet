@@ -1,5 +1,6 @@
 // Сборка FoxyNet для macOS (Apple Silicon, arm64) на ЛЮБОЙ системе, включая Windows. Без зависимостей — только Node.js.
-//   Берём готовый Electron для Mac (zip с GitHub) и, не распаковывая на диск (Windows теряет служебные ссылки внутри .app),
+// Подход тот же, что в Mirta (scripts/mkmac.js):
+//   берём готовый Electron для Mac (zip с GitHub) и, не распаковывая на диск (Windows теряет служебные ссылки внутри .app),
 //   переписываем архив «на лету»: Electron.app → FoxyNet.app, переименовываем исполняемые файлы и помощников,
 //   правим Info.plist, кладём иконку, приложение (Contents/Resources/app) и движок mihomo для Mac (Contents/Resources/engines).
 // Подпись ставится уже на Mac — «Install FoxyNet.command» внутри архива. Windows этого сделать не может.

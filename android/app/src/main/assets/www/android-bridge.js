@@ -17,20 +17,47 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   const DPI_STRATEGIES = [
-    { id: 'split', name: 'Split 1', args: ['-s', '1+s'] },
+    { id: 'zapret-auto', name: 'Zapret Auto (multi-profile)', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=torst', '-T', '2', '-f', '1+s', '-d', '1+s', '-t', '6', '-n', 'www.google.com', '--auto=torst', '-T', '2', '-f', '-1', '-d', '1', '-t', '8', '--auto=torst', '-T', '2', '-r', '1+s', '-d', '1+s', '--auto=torst', '-T', '2', '-o', '1+s', '-s', '25+s', '-r', '1+s', '--auto=torst', '-T', '2', '-d', '1+s'] },
+    { id: 'fake-disorder-6', name: 'Fake + Disorder TTL 6', args: ['-f', '1+s', '-d', '1+s', '-t', '6'] },
+    { id: 'fake-disorder', name: 'Fake + Disorder TTL 5', args: ['-f', '1+s', '-d', '1+s', '-t', '5'] },
+    { id: 'fake-back-disorder-6', name: 'Fake End + Disorder 1 TTL 6', args: ['-f', '-1', '-d', '1', '-t', '6'] },
+    { id: 'tlsrec-disorder', name: 'TLS Record + Disorder', args: ['-r', '1+s', '-d', '1+s'] },
+    { id: 'fake-oob', name: 'Fake + OOB', args: ['-f', '1+s', '-o', '1+s', '-t', '6'] },
+    { id: 'fake-google', name: 'Fake Google SNI + Disorder', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '-n', 'www.google.com'] },
     { id: 'disorder', name: 'Disorder 1', args: ['-d', '1+s'] },
+    { id: 'split', name: 'Split 1', args: ['-s', '1+s'] },
     { id: 'split-disorder', name: 'Split + Disorder', args: ['-s', '1+s', '-d', '1+s'] },
-    { id: 'fake-disorder', name: 'Fake + Disorder', args: ['-f', '1+s', '-d', '1+s', '-t', '5'] },
-    { id: 'disorder-ttl', name: 'Disorder 1 + TTL 5', args: ['-d', '1+s', '-t', '5'] },
+    { id: 'oob-split', name: 'OOB 1 + Split 1', args: ['-o', '1+s', '-s', '1+s'] },
+    { id: 'fake-disorder-7', name: 'Fake + Disorder TTL 7', args: ['-f', '1+s', '-d', '1+s', '-t', '7'] },
+    { id: 'fake-disorder-8', name: 'Fake + Disorder TTL 8', args: ['-f', '1+s', '-d', '1+s', '-t', '8'] },
+    { id: 'fake-back-disorder', name: 'Fake End + Disorder 1 TTL 8', args: ['-f', '-1', '-d', '1', '-t', '8'] },
+    { id: 'fake-back-google', name: 'Fake End + Disorder Google SNI', args: ['-f', '-1', '-d', '1', '-t', '6', '-n', 'www.google.com'] },
+    { id: 'disorder2', name: 'Disorder 2', args: ['-d', '2'] },
+    { id: 'disorder2-fake', name: 'Disorder 2 + Fake End', args: ['-d', '2', '-f', '-1', '-t', '8'] },
+    { id: 'split2-disorder', name: 'Split 2 + Disorder 2', args: ['-s', '2', '-d', '2'] },
+    { id: 'disorder-oob', name: 'Disorder + OOB', args: ['-d', '1+s', '-o', '1+s'] },
+    { id: 'disorder-offset', name: 'Disorder 1 + Split 29', args: ['-d', '1+s', '-O', '1', '-s', '29+s', '-t', '5'] },
+    { id: 'q-r', name: 'DisOOB 1 + TLS Record 25', args: ['-q', '1+s', '-r', '25+s', '-a', '1'] },
+    { id: 'fake-multi', name: 'Fake + Split + Disorder + TLS', args: ['-f', '1+s', '-s', '1+s', '-d', '1+s', '-r', '1+s', '-t', '6'] },
+    { id: 'oob-multi', name: 'OOB + Disorder + TLS Record', args: ['-o', '1+s', '-d', '1+s', '-r', '1+s'] },
+    { id: 'fake-split-multi', name: 'Fake End + Disorder 1 + Split 1', args: ['-f', '-1', '-d', '1', '-s', '1+s', '-t', '8'] },
+    { id: 'auto1', name: 'Auto: Fake+Disorder → FakeEnd', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=torst', '-T', '3', '-f', '-1', '-d', '1', '-t', '8'] },
+    { id: 'auto2', name: 'Auto: Fake+Disorder → TLS Record', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=torst', '-T', '3', '-r', '1+s', '-d', '1+s'] },
+    { id: 'auto3', name: 'Auto: None → Fake+Disorder on error', args: ['--auto=torst', '-T', '3', '-f', '1+s', '-d', '1+s', '-t', '6'] },
+    { id: 'auto4', name: 'Auto: Fake+Disorder → FakeEnd SSL', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=ssl_err', '-f', '-1', '-d', '1', '-t', '8'] },
+    { id: 'auto5', name: 'Auto: Fake → OOB → Split', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=torst', '-T', '3', '-o', '1+s', '-d', '1+s', '--auto=torst', '-T', '3', '-s', '1+s'] },
+    { id: 'auto6', name: 'Auto: Fake+Disorder+TLS → Split', args: ['-f', '1+s', '-d', '1+s', '-r', '1+s', '-t', '6', '--auto=torst', '-T', '3', '-s', '1+s', '-d', '3+s'] },
+    { id: 'md5', name: 'Fake End + Disorder + MD5', args: ['-f', '-1', '-d', '1', '-t', '8', '-S'] },
+    { id: 'fake-multi2', name: 'Fake + Disorder + Split + TLS + OOB', args: ['-f', '1+s', '-d', '1+s', '-s', '1+s', '-r', '1+s', '-o', '1+s', '-t', '6'] },
     { id: 'tlsrec', name: 'TLS Record Split', args: ['-r', '1+s'] },
     { id: 'oob', name: 'OOB 1', args: ['-o', '1+s'] },
-    { id: 'disoob', name: 'Disorder + OOB', args: ['-q', '1+s'] },
+    { id: 'disoob', name: 'Disorder + OOB (old)', args: ['-q', '1+s'] },
   ];
 
   const DEFAULTS = {
     settingsVer: 2, lastMode: 'off', activeProfile: null,
     routes: { mode: 'noru', sites: [], apps: [] },
-    dpi: { strategy: 'disorder', game: 'off', ipset: 'none', youtubeWs: true },
+    dpi: { strategy: 'zapret-auto', game: 'off', ipset: 'none', youtubeWs: true },
     split: { mode: 'off', apps: [] },
     app: { lang: 'ru', restoreMode: false, strict: false, autoUpdate: false, updatesViaVpn: 'ask', autoPing: 0 },
     tg: { enabled: false, port: 1443, secret: '' },
@@ -130,12 +157,27 @@
     });
   }
 
+  const updateFilePending = new Map();
+  window.__foxyUpdateFile = (id, val) => { const r = updateFilePending.get(id); if (r) { updateFilePending.delete(id); r(val); } };
+  function downloadUpdateAsync(url, name) {
+    return new Promise((res, rej) => {
+      const id = rid();
+      const timer = setTimeout(() => { if (updateFilePending.has(id)) { updateFilePending.delete(id); rej(new Error('Таймаут загрузки обновления')); } }, 180000);
+      updateFilePending.set(id, (val) => {
+        clearTimeout(timer);
+        if (typeof val === 'string' && val.indexOf('ERR:') === 0) rej(new Error(val.slice(4)));
+        else res(val);
+      });
+      Native.downloadUpdateFileAsync(id, url, name);
+    });
+  }
+
   const proxyPending = new Map();
   window.__foxyProxyCheck = (id, obj) => { const r = proxyPending.get(id); if (r) { proxyPending.delete(id); r(obj); } };
   function proxyChecks(port) {
     return new Promise((res) => {
       const id = rid();
-      const timer = setTimeout(() => { if (proxyPending.has(id)) { proxyPending.delete(id); res({ youtube: -1, discord: -1, telegram: -1, google: -1 }); } }, 8500);
+      const timer = setTimeout(() => { if (proxyPending.has(id)) { proxyPending.delete(id); res({ youtube: -1, discord: -1, telegram: -1, google: -1 }); } }, 13500);
       proxyPending.set(id, (obj) => { clearTimeout(timer); res(obj); });
       Native.proxyCheck(id, port);
     });
@@ -215,8 +257,6 @@
         'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve', 'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
         'IP-CIDR,169.254.0.0/16,DIRECT,no-resolve',
         'DOMAIN-SUFFIX,local,DIRECT', 'DOMAIN-SUFFIX,lan,DIRECT',
-        // QUIC (UDP 443) ломает обход DPI — заставляем приложения перейти на TCP TLS
-        'AND,((NETWORK,UDP),(DST-PORT,443)),REJECT',
         'NETWORK,UDP,DIRECT',
         'MATCH,DPI',
       ],
@@ -428,7 +468,7 @@
       const list = DPI_STRATEGIES;
       const orig = settings.dpi.strategy;
       const yaml = JSON.stringify(buildDpiConfig(), null, 2);
-      let found = null, tried = 0;
+      let found = null, fallback = null, tried = 0;
       for (let i = 0; i < list.length; i++) {
         if (autopickAbort) break;
         emitEvent('autopick-progress', { i, n: list.length, name: list[i].name });
@@ -439,7 +479,10 @@
           await sleep(300);
           let chk = { youtube: -1, discord: -1, telegram: -1, google: -1 };
           try { chk = await proxyChecks(DPI_PORT); } catch {}
-          if (chk && chk.youtube >= 0) { found = { id: list[i].id, name: list[i].name }; break; }
+          if (chk && chk.youtube >= 0) {
+            if (chk.discord >= 0) { found = { id: list[i].id, name: list[i].name }; break; }
+            if (!fallback) fallback = { id: list[i].id, name: list[i].name };
+          }
         }
         if (i < list.length - 1) {
           try { await API.setMode('off'); } catch {}
@@ -449,9 +492,10 @@
       const cancelled = autopickAbort;
       try { await API.setMode('off'); } catch {}
       autopickAbort = false;
-      if (found && !cancelled) {
-        settings.dpi.strategy = found.id; saveSettings();
-        return { ok: true, found: { id: found.id, name: found.name }, tried, cancelled: false };
+      const best = found || fallback;
+      if (best && !cancelled) {
+        settings.dpi.strategy = best.id; saveSettings();
+        return { ok: true, found: { id: best.id, name: best.name }, tried, cancelled: false };
       }
       settings.dpi.strategy = orig; saveSettings();
       return { ok: true, found: null, tried, cancelled };
@@ -463,6 +507,19 @@
     relaunchAdmin: async () => true,
     autostart: async () => false,
     info: async () => ({ version: APP_VERSION }),
+    checkAppUpdate: async () => {
+      try { const u = await getLatestUpdate(); return { ok: true, update: u }; }
+      catch (e) { return { ok: false, update: null, error: e && e.message ? e.message : String(e) }; }
+    },
+    installAppUpdate: async () => {
+      try {
+        const u = await getLatestUpdate();
+        if (!u) return { ok: true, installed: false };
+        const path = await downloadUpdateAsync(u.url, u.name);
+        Native.installApk(path);
+        return { ok: true, started: true, version: u.version };
+      } catch (e) { return { ok: false, error: e && e.message ? e.message : String(e) }; }
+    },
     runUpdates: async () => {
       const results = {};
       try {
@@ -499,20 +556,24 @@
     for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i] ? 1 : -1;
     return 0;
   }
-  async function checkAppUpdate(showMessages) {
+  async function getLatestUpdate() {
     const j = JSON.parse(await httpGetText('https://api.github.com/repos/' + GITHUB_REPO + '/releases/latest'));
     const ver = String(j.tag_name || '').replace(/^v/i, '');
     if (!ver) throw new Error('В релизе не указана версия');
-    if (cmpVer(ver, APP_VERSION) <= 0) return { status: 'current', version: APP_VERSION };
+    if (cmpVer(ver, APP_VERSION) <= 0) return null;
     const flavor = Native.appFlavor ? Native.appFlavor() : 'phone';
     const asset = (j.assets || []).find(a => new RegExp('-' + flavor + '\\.apk$', 'i').test(a.name));
     if (!asset) throw new Error('В релизе нет APK для ' + flavor);
-    if (showMessages) { try { Native.toast('Скачиваю обновление FoxyNet ' + ver + '…'); } catch {} }
-    const file = Native.downloadFile(asset.browser_download_url, asset.name);
-    if (!file || file.indexOf('ERR:') === 0) throw new Error(file ? file.slice(4) : 'не удалось скачать APK');
-    if (showMessages) { try { Native.toast('Запускаю установку FoxyNet ' + ver + '…'); } catch {} }
+    return { version: ver, name: asset.name, url: asset.browser_download_url, size: asset.size || 0 };
+  }
+  async function checkAppUpdate(showMessages) {
+    const u = await getLatestUpdate();
+    if (!u) return { status: 'current', version: APP_VERSION };
+    if (showMessages) { try { Native.toast('Скачиваю обновление FoxyNet ' + u.version + '…'); } catch {} }
+    const file = await downloadUpdateAsync(u.url, u.name);
+    if (showMessages) { try { Native.toast('Запускаю установку FoxyNet ' + u.version + '…'); } catch {} }
     Native.installApk(file);
-    return { status: 'updated', version: ver };
+    return { status: 'updated', version: u.version };
   }
   window.foxynet = API;
 

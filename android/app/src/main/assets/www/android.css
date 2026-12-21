@@ -29,3 +29,10 @@ body.android .autocard .grow{flex:1 1 180px}
 .sapp.on .ai{background:var(--grad);color:#0a0a0a}
 .sapp.on .chk{background:#f5f5f5;border-color:#f5f5f5;color:#0a0a0a}
 .sapp.on .nm{color:#fff}
+
+/* вкладки и элементы, которых нет на Android */
+body.android .set-tab[data-p="share"],
+body.android .set-tab[data-p="tg"],
+body.android #p-share,
+body.android #p-tg{display:none!important}
+body.android .prof .ping{display:none}

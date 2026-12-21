@@ -2,7 +2,7 @@
 # FoxyNet — сборка установщика для Windows (.exe) на Mac. Аналог «build-windows.bat».
 # Rosetta не нужна: electron-builder 26 правит FoxyNet.exe (иконка, версия, права администратора) сам, на JavaScript,
 # а установщик собирается тем же NSIS 3.0.4.1, что на Windows, только makensis свой — для Apple Silicon (mac-tools/makensis,
-# собирается mac-tools/build-makensis.sh). NSIS 3.12 не годится: установщик с ним не ставился тихо поверх старой версии.
+# собирается mac-tools/build-makensis.sh). NSIS 3.12 не годится: в Mirta установщик с ним не ставился тихо поверх старой версии.
 # Инструменты сборки качаются один раз в .cache/electron-builder. Результат — app/dist/FoxyNet-Setup-<версия>.exe.
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here/app" || exit 1
@@ -48,7 +48,7 @@ mkdir -p "$nsis/mac"; cp -f "$mk" "$nsis/mac/makensis"
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
 VER="$(node -p "require('./package.json').version")"
-echo; echo " Собираю FoxyNet $VER... (инструменты берутся из кэша сборки .cache)"; echo
+echo; echo " Собираю FoxyNet $VER... (инструменты берутся из кэша desktop/.cache)"; echo
 rm -rf dist
 ELECTRON_BUILDER_NSIS_DIR="$nsis" node node_modules/electron-builder/cli.js --win nsis --x64 > "$LOG" 2>&1
 RC=$?
@@ -63,6 +63,6 @@ echo "  Готово: app/dist/FoxyNet-Setup-$VER.exe"
 echo ' ============================================================'
 echo
 echo "  Новая версия: поднимите версию в app/package.json (сейчас $VER) и соберите заново."
-echo '  Затем опубликуйте GitHub Release с установщиком.'
+echo '  Сама программа не обновляется — раздайте новый установщик пользователям.'
 [ -z "${FOXYNET_NO_OPEN:-}" ] && open "$here/app/dist"
 done_ 0

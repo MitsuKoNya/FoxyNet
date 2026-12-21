@@ -21,6 +21,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.SSLParameters;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -98,29 +99,43 @@ public class NativeBridge {
     @JavascriptInterface
     public String appFlavor() { return act.getPackageName().endsWith(".tv") ? "tv" : "phone"; }
 
+    private String downloadUpdateFile(String url, String name) throws Exception {
+        String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+        java.io.File dir = new java.io.File(act.getCacheDir(), "updates");
+        dir.mkdirs();
+        java.io.File out = new java.io.File(dir, safe);
+        if (out.exists()) out.delete();
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(120000);
+        c.setRequestProperty("User-Agent", "FoxyNet/2.1.1 Android");
+        int code = c.getResponseCode();
+        if (code < 200 || code >= 400) throw new RuntimeException("HTTP " + code);
+        InputStream is = c.getInputStream();
+        java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+        byte[] buf = new byte[16384]; int n;
+        while ((n = is.read(buf)) > 0) fos.write(buf, 0, n);
+        fos.close(); is.close(); c.disconnect();
+        return out.getAbsolutePath();
+    }
+
     @JavascriptInterface
     public String downloadFile(String url, String name) {
-        try {
-            String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
-            java.io.File dir = new java.io.File(act.getCacheDir(), "updates");
-            dir.mkdirs();
-            java.io.File out = new java.io.File(dir, safe);
-            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-            c.setInstanceFollowRedirects(true);
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(120000);
-            c.setRequestProperty("User-Agent", "FoxyNet/2.1.1 Android");
-            int code = c.getResponseCode();
-            if (code < 200 || code >= 400) throw new RuntimeException("HTTP " + code);
-            InputStream is = c.getInputStream();
-            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
-            byte[] buf = new byte[16384]; int n;
-            while ((n = is.read(buf)) > 0) fos.write(buf, 0, n);
-            fos.close(); is.close(); c.disconnect();
-            return out.getAbsolutePath();
-        } catch (Throwable t) {
-            return "ERR:" + (t.getMessage() == null ? t.toString() : t.getMessage());
-        }
+        try { return downloadUpdateFile(url, name); }
+        catch (Throwable t) { return "ERR:" + (t.getMessage() == null ? t.toString() : t.getMessage()); }
+    }
+
+    @JavascriptInterface
+    public void downloadUpdateFileAsync(final String id, final String url, final String name) {
+        new Thread(() -> {
+            try {
+                String path = downloadUpdateFile(url, name);
+                callback("__foxyUpdateFile", id, JSONObject.quote(path));
+            } catch (Throwable t) {
+                callback("__foxyUpdateFile", id, JSONObject.quote("ERR:" + (t.getMessage() == null ? t.toString() : t.getMessage())));
+            }
+        }, "foxy-update-download").start();
     }
 
     @JavascriptInterface
@@ -237,35 +252,75 @@ public class NativeBridge {
         } finally { if (c != null) c.disconnect(); }
     }
 
-    private static int checkHttpsViaProxy(String host, String path, int port, boolean accept3xx) {
+    private static final String[][] PROBE_TEMPLATES = {
+            {"www.youtube.com", "FgMBAUABAAE8AwOGGKVm3cshw9PiLXXXcuYYRCj3Qn/1WcHM0LMZGOgVACCX98ieMEwmYaVkvb+QjEOgCFyc86isgrjDoHl4kg0/dwBiEwMTAhMBzKnMqMyqwDDALMAowCTAFMAKAJ8AawA5/4UAxACIAIEAnQA9ADUAwACEwC/AK8AnwCPAE8AJAJ4AZwAzAL4ARQCcADwALwC6AEHAEcAHAAUABMASwAgAFgAKAP8BAACRACsACQgDBAMDAwIDAQAzACYAJAAdACBEQub03DqQCVbYFoQiEUy4Z5dgAF0BG6hbtsXDcl+NNAAAABQAEgAAD3d3dy55b3V0dWJlLmNvbQALAAIBAAAKAAoACAAdABcAGAAZAA0AGAAWCAYGAQYDCAUFAQUDCAQEAQQDAgECAwAQAA4ADAJoMghodHRwLzEuMQ=="},
+            {"redirector.googlevideo.com", "FgMBAUsBAAFHAwONg5mLc9D35gv2o9Kfjy0zrE92QZd2vNlzKEt9zCqJiiAXOFWtfOhpKQJPRcALzRyk8mCJfHKXQxbOjYEHcCjnOABiEwMTAhMBzKnMqMyqwDDALMAowCTAFMAKAJ8AawA5/4UAxACIAIEAnQA9ADUAwACEwC/AK8AnwCPAE8AJAJ4AZwAzAL4ARQCcADwALwC6AEHAEcAHAAUABMASwAgAFgAKAP8BAACcACsACQgDBAMDAwIDAQAzACYAJAAdACD0CINjB7w1XoxCuOrIN7J8l8xxMu011zFWfdtxprWaewAAAB8AHQAAGnJlZGlyZWN0b3IuZ29vZ2xldmlkZW8uY29tAAsAAgEAAAoACgAIAB0AFwAYABkADQAYABYIBgYBBgMIBQUBBQMIBAQBBAMCAQIDABAADgAMAmgyCGh0dHAvMS4x"},
+            {"discord.com", "FgMBATwBAAE4AwOfT7iwxiiEsNO5aOXR/mDnLfOCAeEEAzxo5/RDjDytoCDpueYHheLzkz6G6JPFzADXoTDMWKDYkKGH4NrS2Wy66gBiEwMTAhMBzKnMqMyqwDDALMAowCTAFMAKAJ8AawA5/4UAxACIAIEAnQA9ADUAwACEwC/AK8AnwCPAE8AJAJ4AZwAzAL4ARQCcADwALwC6AEHAEcAHAAUABMASwAgAFgAKAP8BAACNACsACQgDBAMDAwIDAQAzACYAJAAdACBcTeguSkPvJ7S8dyuFLiguWe49lghaU2H8+Rm87M6oLQAAABAADgAAC2Rpc2NvcmQuY29tAAsAAgEAAAoACgAIAB0AFwAYABkADQAYABYIBgYBBgMIBQUBBQMIBAQBBAMCAQIDABAADgAMAmgyCGh0dHAvMS4x"},
+            {"telegram.org", "FgMBAT0BAAE5AwPr+fxWCwux/PiJt94hX+AenEKZwwWjDbhPShRwxLZK2SAJqPH/UceSwobg/S0Im+RhZAF9GaRg9AQjAIvW4AsMewBiEwMTAhMBzKnMqMyqwDDALMAowCTAFMAKAJ8AawA5/4UAxACIAIEAnQA9ADUAwACEwC/AK8AnwCPAE8AJAJ4AZwAzAL4ARQCcADwALwC6AEHAEcAHAAUABMASwAgAFgAKAP8BAACOACsACQgDBAMDAwIDAQAzACYAJAAdACAp1699mLpAKJ8DxtYhvuAyEaQsJ9ie5UJtz6XvgDJnEwAAABEADwAADHRlbGVncmFtLm9yZwALAAIBAAAKAAoACAAdABcAGAAZAA0AGAAWCAYGAQYDCAUFAQUDCAQEAQQDAgECAwAQAA4ADAJoMghodHRwLzEuMQ=="},
+            {"www.google.com", "FgMBAT8BAAE7AwPsYCdStfltwPX4y0OCIl8Xs9eEZup+eVSa2s5EUwjnhCDQ8My6bjgxeNEpHHjL3KkYeisboDRmeSti7F+OzsQIxgBiEwMTAhMBzKnMqMyqwDDALMAowCTAFMAKAJ8AawA5/4UAxACIAIEAnQA9ADUAwACEwC/AK8AnwCPAE8AJAJ4AZwAzAL4ARQCcADwALwC6AEHAEcAHAAUABMASwAgAFgAKAP8BAACQACsACQgDBAMDAwIDAQAzACYAJAAdACBJIMzAv1fUi2Ir+/67fPanttZdgPOM5FLMXt5XaaesdgAAABMAEQAADnd3dy5nb29nbGUuY29tAAsAAgEAAAoACgAIAB0AFwAYABkADQAYABYIBgYBBgMIBQUBBQMIBAQBBAMCAQIDABAADgAMAmgyCGh0dHAvMS4x"}
+    };
+
+    private static String probeTemplate(String host) {
+        for (String[] p : PROBE_TEMPLATES) if (p[0].equals(host)) return p[1];
+        return null;
+    }
+
+    private static void readFully(InputStream in, byte[] buf) throws Exception {
+        int off = 0;
+        while (off < buf.length) {
+            int n = in.read(buf, off, buf.length - off);
+            if (n <= 0) throw new RuntimeException("EOF");
+            off += n;
+        }
+    }
+
+    // Проба через локальный SOCKS5 ByeDPI: отправляем настоящий ClientHello (как у браузера/curl)
+    // и ждём ServerHello. Так проверяется именно обход DPI для конкретного домена.
+    private static int probeViaProxy(String host, int port) {
+        String b64 = probeTemplate(host);
+        if (b64 == null) return -1;
+        byte[] tpl = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
         long t0 = System.currentTimeMillis();
-        Socket raw = null; SSLSocket ssl = null;
+        Socket s = null;
         try {
-            Proxy proxy = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress("127.0.0.1", port));
-            raw = new Socket(proxy);
-            raw.connect(InetSocketAddress.createUnresolved(host, 443), 2800);
-            raw.setSoTimeout(3200);
-            SSLSocketFactory f = (SSLSocketFactory) SSLSocketFactory.getDefault();
-            ssl = (SSLSocket) f.createSocket(raw, host, 443, true);
-            ssl.setSoTimeout(3200);
-            ssl.startHandshake();
-            OutputStream os = ssl.getOutputStream();
-            String req = "GET " + path + " HTTP/1.1\r\nHost: " + host + "\r\nUser-Agent: FoxyNet/2.1.1 Android\r\nAccept: */*\r\nConnection: close\r\n\r\n";
-            os.write(req.getBytes("UTF-8")); os.flush();
-            BufferedReader br = new BufferedReader(new InputStreamReader(ssl.getInputStream(), "UTF-8"));
-            String line = br.readLine();
-            if (line == null) return -1;
-            String[] parts = line.split(" ");
-            if (parts.length < 2) return -1;
-            int code = Integer.parseInt(parts[1]);
-            boolean ok = code >= 200 && code < (accept3xx ? 400 : 300);
-            return ok ? (int) (System.currentTimeMillis() - t0) : -1;
+            s = new Socket();
+            s.connect(new InetSocketAddress("127.0.0.1", port), 1500);
+            s.setSoTimeout(2600);
+            InputStream in = s.getInputStream();
+            OutputStream os = s.getOutputStream();
+            os.write(new byte[]{5, 1, 0}); os.flush();
+            byte[] gr = new byte[2]; readFully(in, gr);
+            if ((gr[0] & 255) != 5 || gr[1] != 0) return -1;
+            byte[] hb = host.getBytes("UTF-8");
+            byte[] req = new byte[7 + hb.length];
+            req[0] = 5; req[1] = 1; req[2] = 0; req[3] = 3; req[4] = (byte) hb.length;
+            System.arraycopy(hb, 0, req, 5, hb.length);
+            int p = 5 + hb.length;
+            req[p] = (byte) (443 >> 8); req[p + 1] = (byte) (443 & 255);
+            os.write(req); os.flush();
+            byte[] rep = new byte[4]; readFully(in, rep);
+            if (rep[1] != 0) return -1;
+            int atyp = rep[3] & 255;
+            if (atyp == 1) readFully(in, new byte[6]);
+            else if (atyp == 3) { byte[] l = new byte[1]; readFully(in, l); readFully(in, new byte[(l[0] & 255) + 2]); }
+            else if (atyp == 4) readFully(in, new byte[18]);
+            else return -1;
+            os.write(tpl); os.flush();
+            byte[] head = new byte[3];
+            readFully(in, head);
+            if ((head[0] & 255) == 0x16 && (head[1] & 255) == 3) return (int) (System.currentTimeMillis() - t0);
+            return -1;
         } catch (Throwable t) {
             return -1;
         } finally {
-            try { if (ssl != null) ssl.close(); } catch (Throwable ignored) {}
-            try { if (raw != null) raw.close(); } catch (Throwable ignored) {}
+            try { if (s != null) s.close(); } catch (Throwable ignored) {}
         }
+    }
+
+    private static int probeRetry(String host, int port) {
+        int t = probeViaProxy(host, port);
+        if (t < 0) t = probeViaProxy(host, port);
+        return t;
     }
 
     @JavascriptInterface
@@ -278,20 +333,20 @@ public class NativeBridge {
                 new Thread(() -> {
                     try {
                         if (idx == 0) {
-                            int a = checkHttpsViaProxy("www.youtube.com", "/generate_204", port, false);
-                            int b = a >= 0 ? checkHttpsViaProxy("redirector.googlevideo.com", "/generate_204", port, false) : -1;
+                            int a = probeRetry("www.youtube.com", port);
+                            int b = a >= 0 ? probeRetry("redirector.googlevideo.com", port) : -1;
                             res[0] = (a >= 0 && b >= 0) ? (a + b) : -1;
                         } else if (idx == 1) {
-                            res[1] = checkHttpsViaProxy("discord.com", "/api/v9/gateway", port, false);
+                            res[1] = probeRetry("discord.com", port);
                         } else if (idx == 2) {
-                            res[2] = checkHttpsViaProxy("telegram.org", "/", port, true);
+                            res[2] = probeRetry("telegram.org", port);
                         } else {
-                            res[3] = checkHttpsViaProxy("www.google.com", "/generate_204", port, false);
+                            res[3] = probeRetry("www.google.com", port);
                         }
                     } finally { latch.countDown(); }
                 }).start();
             }
-            try { latch.await(8, TimeUnit.SECONDS); } catch (Throwable ignored) {}
+            try { latch.await(12, TimeUnit.SECONDS); } catch (Throwable ignored) {}
             try {
                 JSONObject o = new JSONObject();
                 o.put("youtube", res[0]);

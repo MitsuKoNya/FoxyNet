@@ -81,7 +81,7 @@ public class FoxyVpnService extends VpnService {
             try { exec.execute(this::stopAllInner); } catch (Throwable ignored) {}
             return START_NOT_STICKY;
         }
-        final String m = "START_DPI".equals(action) ? "dpi" : "vpn";
+        final String m = "RESTART".equals(action) ? mode : ("START_DPI".equals(action) ? "dpi" : "vpn");
         mode = m;
         stopping = false;
         state = "connecting";
@@ -102,7 +102,15 @@ public class FoxyVpnService extends VpnService {
         if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(this, "foxynet_vpn");
         else b = new Notification.Builder(this);
         String text = "dpi".equals(mode) ? "Обход DPI включён" : "VPN подключён";
-        b.setContentTitle("FoxyNet").setContentText(text).setSmallIcon(R.drawable.ic_stat_foxynet).setContentIntent(pi).setOngoing(true);
+        b.setContentTitle("FoxyNet").setContentText(text).setSmallIcon(R.drawable.ic_stat_foxynet).setContentIntent(pi).setOngoing(true).setOnlyAlertOnce(true);
+        Intent stop = new Intent(this, FoxyVpnService.class);
+        stop.setAction("STOP");
+        PendingIntent stopPi = PendingIntent.getService(this, 11, stop, piFlags);
+        Intent restart = new Intent(this, FoxyVpnService.class);
+        restart.setAction("RESTART");
+        PendingIntent restartPi = PendingIntent.getService(this, 12, restart, piFlags);
+        b.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, "Остановить", stopPi).build());
+        b.addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_rotate, "Перезагрузить", restartPi).build());
         return b.build();
     }
 

@@ -148,14 +148,24 @@ async function enterApp() {
   firstView.classList.add('fx-hide');
   const sp = window.FoxySplash;
   if (sp && sp.canStart) {
+    const snapshotCapable = canSnapshot();
+    // На Android/телефоне снимок недоступен: сразу закрываем экран чёрной заставкой,
+    // чтобы главный экран не мелькал до появления логотипа.
+    if (!snapshotCapable) {
+      sp.start();
+      document.documentElement.classList.remove('booting');
+    }
     // 1) Точный снимок главного экрана, пока окно ещё скрыто (пользователь не видит мигания)
     let dataUrl = null;
     try {
       try { await raceTimeout(document.fonts.ready, 1200); } catch {}
+      if (snapshotCapable) document.documentElement.classList.remove('booting');
       firstView.classList.remove('fx-hide');
       void firstView.offsetWidth;
-      await sleep(70);
-      dataUrl = await raceTimeout(API.snapshot(), 1400, null);
+      if (snapshotCapable) {
+        await sleep(70);
+        dataUrl = await raceTimeout(API.snapshot(), 1400, null);
+      }
     } catch {}
     firstView.classList.add('fx-hide');
     // 2) Показываем окно сразу с частицами, собирающими логотип
@@ -170,16 +180,19 @@ async function enterApp() {
         if (ok) {
           firstView.classList.remove('fx-hide');
           await sp.finish();
+          document.documentElement.classList.remove('booting');
           return;
         }
       }
     } catch {}
-    await sp.finish();
+    document.documentElement.classList.remove('booting');
     firstView.classList.remove('fx-hide');
+    await sp.finish();
     return;
   }
   // повторная загрузка страницы (например, смена языка) — без заставки
   try { await (window.__foxySplashDone || Promise.resolve()); } catch {}
+  document.documentElement.classList.remove('booting');
   firstView.classList.remove('fx-hide');
 }
 
@@ -194,6 +207,10 @@ async function loadState() {
   $('#vpnUpdSel').value = ST.settings.app.updatesViaVpn || 'ask';
   $('#langSel').value = ST.settings.app.lang || 'auto';
   renderEngine(ST.engine); renderProfiles(); renderRoutes(); renderDpi(); renderTg(ST.tg); renderComps(ST.components); { const av = $('#appVer'); if (av) av.textContent = ST.version; }
+  const updDesc = $('#updDesc');
+  if (updDesc) updDesc.textContent = ST.platform === 'android'
+    ? t('Приложение: проверка при запуске и каждые 6 часов, установка APK через GitHub Releases. По умолчанию выключено')
+    : t('Приложение и движки: проверка при запуске и каждые 6 часов, установка автоматически. По умолчанию выключено');
   setupAutoPing();
   if (API.shareGet) { renderShare(await API.shareGet()); LAN = await API.lanDevices(); renderNearby(); loadHotspot(); }
 }
@@ -291,11 +308,13 @@ async function tgCopy() { await API.tgCopy(); toast(t('Ссылка скопир
 /* ---------------- обновления ---------------- */
 // macOS: от zapret обновляются только списки сайтов (tpws встроен в программу и обновляется вместе с ней)
 const COMP_ORDER = [['mihomo', 'VPN-движок mihomo'], ['zapret', MAC ? 'Списки zapret (flowseal)' : 'zapret (flowseal)'], ['tgws', 'TG WS Proxy (flowseal)']];
+const COMP_ORDER_ANDROID = [['mihomo', 'VPN-движок mihomo'], ['zapret', 'Обход DPI ByeDPI']];
 function renderComps(c) {
   if (!c) return;
   ST.components = c;
   const av = $('#appVer'); if (av && ST.version) av.textContent = ST.version;
-  $('#compList').innerHTML = COMP_ORDER.map(([id, name]) => {
+  const order = ST.platform === 'android' ? COMP_ORDER_ANDROID : COMP_ORDER;
+  $('#compList').innerHTML = order.map(([id, name]) => {
     const v = c[id]?.version;
     const d = c[id]?.updated ? t('обновлено {0}', ago(c[id].updated)) : t('встроенная версия');
     return `<div class="comp"><div class="grow"><div class="t">${esc(t(name))}</div><div class="d" id="cd-${id}">${esc(d)}</div></div><span class="tag">${esc(v || '—')}</span></div>`;
@@ -549,7 +568,7 @@ function renderProfiles() {
           <span class="grow mini" style="font-weight:500">${t('{0} серв. · обновлено {1}', g.items.length, ago(g.updated))}</span>
           <button class="mini" onclick="event.stopPropagation();updSub('${g.id}')">${t('Обновить')}</button><button class="pdel" title="${t('Удалить подписку')}" onclick="event.stopPropagation();delProf('${g.id}')">×</button></div>`
       : `<div class="gh"><span>${esc(t(g.name))}</span></div>`;
-    const body = closed ? '' : `<div class="plist">${items.length ? items.map(p => profRow(g, p, P.active)).join('') : (g.id !== 'mine' ? '<div class="mini">' + t('Пусто') + '</div>' : `<div class="empty"><div class="grow"><div class="t">${t('Добавьте свой VPN-ключ')}</div><div class="d">${t('Ключ Amnezia (vpn://), ссылка VLESS / Trojan / Hysteria 2 и др., файл .conf или подписка. Один ключ — одно устройство: для каждого компьютера нужен свой ключ AmneziaWG.')}</div></div><button class="btn" style="height:42px;font-size:14px" onclick="openAdd()">${t('+ Добавить')}</button></div>`)}</div>`;
+    const body = closed ? '' : `<div class="plist">${items.length ? items.map(p => profRow(g, p, P.active)).join('') : (g.id !== 'mine' ? '<div class="mini">' + t('Пусто') + '</div>' : `<div class="empty"><div class="grow"><div class="t">${t('Добавьте свой VPN-ключ')}</div><div class="d">${t('Ключ Amnezia (vpn://), ссылка VLESS / Trojan / Hysteria 2 и др., файл .conf или подписка. Один ключ — одно устройство: для каждого устройства нужен свой ключ AmneziaWG.')}</div></div><button class="btn" style="height:42px;font-size:14px" onclick="openAdd()">${t('+ Добавить')}</button></div>`)}</div>`;
     return `<div class="pgroup">${head}${body}</div>`;
   }).join('') + (PQ && !shown ? '<div class="mini" style="padding:10px 2px">' + t('Ничего не найдено') + '</div>' : '');
   const a = activeItem();
@@ -585,7 +604,8 @@ async function pingAll(quiet) {
 let autoPingT = null;
 function setupAutoPing() {
   clearInterval(autoPingT);
-  const n = ST?.settings.app.autoPing || 0;
+  if (!ST || ST.platform === 'android') return;
+  const n = ST.settings.app.autoPing || 0;
   $('#autoPingSel').value = String(n);
   if (n > 0) { pingAll(true); autoPingT = setInterval(() => pingAll(true), n * 60000); }
 }
@@ -826,6 +846,43 @@ async function toggleSet(b, key) {
   if (key === 'strict') reconnectSoon();
 }
 /* ---------------- события главного процесса ---------------- */
+/* ---------------- уведомление о новом обновлении ---------------- */
+let UPD_INFO = null, updCheckTimer = null;
+function renderUpdateFab() {
+  const b = $('#updFab'); if (!b) return;
+  if (!UPD_INFO) { b.classList.remove('on', 'busy'); return; }
+  const label = t('Доступно обновление {0}', UPD_INFO.version);
+  b.title = label; b.setAttribute('aria-label', label);
+  b.classList.add('on');
+}
+async function checkAppUpdate() {
+  if (!API.checkAppUpdate) return;
+  try {
+    const r = await API.checkAppUpdate();
+    if (r && r.ok && r.update) { UPD_INFO = r.update; renderUpdateFab(); }
+  } catch {}
+}
+async function installAppUpdate() {
+  const b = $('#updFab'); if (!b || !UPD_INFO || b.classList.contains('busy')) return;
+  b.classList.add('busy');
+  let r = null;
+  try { r = await API.installAppUpdate(); } catch (e) { r = { ok: false, error: e.message }; }
+  if (r && r.ok && r.installed) {
+    UPD_INFO = null; renderUpdateFab();
+  } else if (r && r.ok && r.started) {
+    // приложение перезапустится/откроет установщик — кнопку убираем
+    b.classList.remove('busy');
+    if (ST && ST.platform === 'android') { UPD_INFO = null; renderUpdateFab(); }
+  } else {
+    b.classList.remove('busy');
+    toast((r && r.error) || t('Не удалось установить обновление'));
+  }
+}
+function scheduleUpdateCheck() {
+  clearInterval(updCheckTimer);
+  setTimeout(() => { checkAppUpdate(); updCheckTimer = setInterval(checkAppUpdate, 6 * 3600 * 1000); }, 2200);
+}
+
 API.on('update-progress', p => { const el = p.name && $('#cd-' + p.name); if (el && p.total) el.textContent = t('скачивается {0}%', Math.round(p.got / p.total * 100)); });
 API.on('engine-state', s => { if (!ST) return; const prev = ST.engine; renderEngine(s); if (s.status === 'error' && prev.status !== 'error') { toast(s.error); log('wr', s.error); } if (s.status === 'on' && prev.status !== 'on') log('ok', s.mode === 'vpn' ? t('VPN подключён') : t('Обход DPI активен')); });
 API.on('engine-log', l => { if (l.level === 'info' && /\[(TCP|UDP)\]/.test(l.msg)) return; if (/wpad|\.igd_|\.local\b|\.lan\b/i.test(l.msg)) return; log(l.level === 'error' || l.level === 'fatal' || l.level === 'warn' ? 'wr' : l.level === 'ok' ? 'ok' : 'in', l.msg); });
@@ -844,6 +901,7 @@ API.on('update-ask-vpn', d => { $('#askTxt').textContent = t('Напрямую �
   const info = await API.info();
   log('in', t('FoxyNet {0} запущен', info.version) + (DEMO ? t(' (демо-режим в браузере)') : ''));
   try { await enterApp(); } catch (e) { toast(t('Ошибка запуска: {0}', tm(e.message))); }
+  scheduleUpdateCheck();
 })();
 
 /* ---------------- демо-режим (браузер без приложения) ---------------- */

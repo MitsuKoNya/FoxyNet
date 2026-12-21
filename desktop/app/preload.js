@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('foxynet', {
   info: inv('app:info'),
   snapshot: () => ipcRenderer.invoke('app:snapshot'),
   runUpdates: inv('updates:run'),
+  checkAppUpdate: inv('app:update-check'),
+  installAppUpdate: inv('app:update-install'),
   answerUpdateVpn: inv('updates:answer'),
   tgSet: inv('tg:set'),
   tgOpen: inv('tg:open'),

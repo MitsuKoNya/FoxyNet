@@ -88,6 +88,5 @@ exit /b 1
 :fail_electron
 echo.
 echo  Electron так и не установился. Подробности в файле install-log.txt
-echo  в папке desktop.
 pause
 exit /b 1

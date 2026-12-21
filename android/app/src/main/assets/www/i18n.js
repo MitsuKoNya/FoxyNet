@@ -34,8 +34,8 @@ const EN = {
   'Удалить': 'Delete', 'Удалить подписку': 'Delete subscription', 'Пусто': 'Empty', 'Ничего не найдено': 'Nothing found',
   'Пинг UDP-протоколов виден только при подключении': 'Ping for UDP protocols is shown only while connected',
   'Добавьте свой VPN-ключ': 'Add your VPN key',
-  'Ключ Amnezia (vpn://), ссылка VLESS / Trojan / Hysteria 2 и др., файл .conf или подписка. Один ключ — одно устройство: для каждого компьютера нужен свой ключ AmneziaWG.':
-    'Amnezia key (vpn://), VLESS / Trojan / Hysteria 2 link, etc., a .conf file or a subscription. One key — one device: each computer needs its own AmneziaWG key.',
+  'Ключ Amnezia (vpn://), ссылка VLESS / Trojan / Hysteria 2 и др., файл .conf или подписка. Один ключ — одно устройство: для каждого устройства нужен свой ключ AmneziaWG.':
+    'Amnezia key (vpn://), VLESS / Trojan / Hysteria 2 link, etc., a .conf file or a subscription. One key — one device: each device needs its own AmneziaWG key.',
   'Активный профиль: {0}': 'Active profile: {0}', 'Обновляю подписку…': 'Updating subscription…', 'Подписка обновлена': 'Subscription updated',
   'Пинг проверяется каждые {0} мин': 'Ping is checked every {0} min', 'Автопинг выключен': 'Auto-ping is off',
   'Рядом в сети': 'Nearby on the network', 'Делится VPN · {0}': 'Sharing VPN · {0}', 'Подключиться': 'Connect',
@@ -122,6 +122,9 @@ const EN = {
   'Приложение и движки: проверка при запуске и каждые 6 часов, установка автоматически. По умолчанию выключено': 'App and engines: checked at startup and every 6 hours, installed automatically. Off by default',
   'Версия приложения': 'App version', 'Автообновление': 'Auto-update', 'Автообновление движков': 'Engine auto-update',
   'Исходный код, релизы, промо-материалы и обновления FoxyNet — в репозитории на GitHub.': 'Source code, releases, promo materials and FoxyNet updates are on GitHub.', 'Открыть GitHub': 'Open GitHub',
+  'Приложение: проверка при запуске и каждые 6 часов, установка APK через GitHub Releases. По умолчанию выключено': 'App: checked at startup and every 6 hours, APK installed via GitHub Releases. Off by default',
+  'Обход DPI ByeDPI': 'ByeDPI bypass',
+  'Доступно обновление {0}': 'Update available: {0}', 'Не удалось установить обновление': 'Could not install the update',
   // раздельный VPN (Android) и встроенные списки
   'встроенные списки': 'built-in lists',
   'Раздельный VPN': 'Split VPN', 'выключен': 'off', 'только выбранные': 'selected only', 'кроме выбранных': 'all except selected',

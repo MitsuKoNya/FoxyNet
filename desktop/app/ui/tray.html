@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>FoxyNet</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'">
+<style>
+@font-face{font-family:'Manrope';src:url('fonts/Manrope-400.ttf') format('truetype');font-weight:400;font-style:normal}
+@font-face{font-family:'Manrope';src:url('fonts/Manrope-600.ttf') format('truetype');font-weight:600 900;font-style:normal}
+:root{--panel:#0e0e0e;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--text:#f5f5f5;--muted:#9a9a9a;--dim:#666666;--green:#ffffff;--red:#888888;--grad:linear-gradient(135deg,#ffffff,#a8a8a8)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;height:100%;overflow:hidden;user-select:none}
+body{font-family:'Manrope',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);padding:6px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.box{height:100%;background:radial-gradient(260px 160px at 0 0,rgba(255,255,255,.05),transparent 70%),radial-gradient(220px 160px at 100% 100%,rgba(255,255,255,.04),transparent 70%),var(--panel);border:1px solid var(--line2);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.head{display:flex;align-items:center;gap:10px;padding:2px 2px 8px}
+.head img{height:30px;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(255,255,255,.18))}
+.head .n{font-size:12px;font-weight:800;letter-spacing:.16em}
+.head .s{font-size:12px;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:6px}
+.head .s:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.head .s.on:before{background:var(--green);box-shadow:0 0 8px var(--green)}
+.head .s.wait:before{background:#bdbdbd}
+.head .s.err:before{background:var(--red)}
+.mode{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:11px;font-weight:700;font-size:13px;color:var(--muted);border:1px solid transparent;transition:background .15s}
+.mode:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.mode.on{color:#0a0a0a;background:#f2f2f2;box-shadow:0 6px 18px rgba(255,255,255,.10)}
+.mode svg{width:16px;height:16px;flex-shrink:0}
+.sep{height:1px;background:var(--line);margin:4px 2px}
+.row{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:600}
+.row:hover{background:rgba(255,255,255,.05)}
+.sw{width:36px;height:20px;border-radius:4px;background:#2c2c2c;position:relative;flex-shrink:0;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:2px;background:#f5f5f5;transition:transform .2s}
+.sw.on{background:#f0f0f0}.sw.on:after{transform:translateX(16px);background:#0a0a0a}
+.act{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:600;color:var(--muted);width:100%;text-align:left}
+.act:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.act.exit:hover{color:#ffffff;background:rgba(255,255,255,.07)}
+.act svg{width:15px;height:15px}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="head">
+    <img class="tray-logo" src="foxynet-logo.png" alt="FoxyNet">
+    <div class="s" id="st" style="margin-top:0">Выключено</div>
+  </div>
+  <button class="mode" data-m="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>Выкл</button>
+  <button class="mode" data-m="vpn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>VPN</button>
+  <button class="mode" data-m="dpi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M4 17h6"/><circle cx="17" cy="7" r="3"/><circle cx="13" cy="17" r="3"/></svg>Обход DPI</button>
+  <div class="sep"></div>
+  <div class="row" id="tgRow"><span>Telegram-прокси</span><span class="sw" id="tgSw"></span></div>
+  <div class="sep"></div>
+  <button class="act" id="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg>Открыть FoxyNet</button>
+  <button class="act exit" id="quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Выход</button>
+</div>
+<script src="i18n.js"></script>
+<script src="tray.js"></script>
+</body>
+</html>

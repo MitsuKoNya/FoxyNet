@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoxyNet</title>
+<link rel="stylesheet" href="android.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'">
+<style>
+@font-face{font-family:'Manrope';src:url('fonts/Manrope-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Manrope';src:url('fonts/Manrope-500.ttf') format('truetype');font-weight:500;font-style:normal;font-display:block}
+@font-face{font-family:'Manrope';src:url('fonts/Manrope-600.ttf') format('truetype');font-weight:600;font-style:normal;font-display:block}
+@font-face{font-family:'Manrope';src:url('fonts/Manrope-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Manrope';src:url('fonts/Manrope-800.ttf') format('truetype');font-weight:800 900;font-style:normal;font-display:block}
+:root{
+  --bg:#000000; --win:#070707; --panel:#0f0f0f; --panel2:#161616;
+  --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.14);
+  --text:#f5f5f5; --muted:#9a9a9a; --dim:#636363;
+  --violet:#e5e5e5; --pink:#ffffff; --green:#f0f0f0; --amber:#bcbcbc; --red:#808080; --blue:#ffffff;
+  --grad:linear-gradient(135deg,#ffffff,#a3a3a3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'Manrope',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;height:100vh;overflow:hidden;
+  background-image:radial-gradient(420px 360px at 0% 0%,rgba(255,255,255,.075),transparent 70%),radial-gradient(380px 320px at 100% 100%,rgba(255,255,255,.045),transparent 70%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+html,body{overflow:hidden!important}
+*{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none;pointer-events:none}
+button svg,.set-tab svg{pointer-events:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.24);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+
+/* window */
+.outer{height:100vh;overflow:hidden}
+.win{width:100vw;height:100vh;background:var(--win);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.titlebar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 14px;flex-shrink:0;user-select:none;-webkit-app-region:drag;position:relative;z-index:8}
+.tb-brand{display:flex;align-items:center;gap:0}
+.tb-brand img{height:34px;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(255,255,255,.18))}
+.tb-ctrls{display:flex;-webkit-app-region:no-drag}
+.tb-ctrls span{width:40px;height:30px;display:grid;place-items:center;color:var(--muted);border-radius:8px;cursor:default;transition:background .15s,color .15s}
+.tb-ctrls span:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.tb-ctrls span:last-child:hover{background:#333333;color:#fff}
+body.mac .tb-ctrls{display:none}
+body.mac .tb-brand{padding-left:64px}
+.body{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
+#app{flex:1;min-width:0;position:relative;overflow:hidden}
+.glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(70px);opacity:.5;transition:all .8s;z-index:0}
+
+/* common */
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:6px;background:var(--grad);font-weight:700;font-size:13px;color:#0b0b0b;box-shadow:0 8px 24px rgba(255,255,255,.12);transition:transform .15s,box-shadow .15s,filter .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 10px 28px rgba(255,255,255,.2)}
+.btn.wide{width:100%}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line2);box-shadow:none;height:38px;font-size:12px;color:var(--text)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+button:disabled{cursor:default;opacity:.55}
+.mini{font-size:11px;color:var(--muted);font-family:inherit}
+button.mini{padding:0;background:none;border:0}
+.spinner{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.08);border-top-color:var(--blue);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* main home */
+.home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 22px 14px;gap:9px;z-index:2;transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
+.home.fx-hide,.settings.fx-hide{opacity:0!important;pointer-events:none}
+.gear{position:absolute;top:6px;right:12px;width:36px;height:36px;border-radius:6px;border:1px solid transparent;display:grid;place-items:center;color:var(--muted);transition:background .15s,color .15s,border-color .15s}
+.gear:hover{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--text)}
+.gear svg{width:18px;height:18px;transition:transform .3s ease}
+.gear:hover svg{transform:rotate(24deg)}
+.state{font-size:18px;font-weight:800;letter-spacing:-.01em;text-align:center;line-height:1.15;margin-top:-2px}
+.state-sub{font-size:11.5px;color:var(--muted);text-align:center;min-height:16px;max-width:350px;line-height:1.35}
+.mode-switch{display:flex;gap:3px;padding:3px;border-radius:6px;background:rgba(255,255,255,.045);border:1px solid var(--line);margin:1px 0}
+.mode-switch button{height:27px;min-width:62px;padding:0 12px;border-radius:4px;font-size:9.5px;font-weight:800;letter-spacing:.14em;color:var(--muted);transition:background .2s,color .2s}
+.mode-switch button:hover{color:var(--text)}
+.mode-switch button.on{background:#f2f2f2;color:#0a0a0a;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.power-wrap{position:relative;width:138px;height:138px;display:grid;place-items:center;flex-shrink:0;margin-top:2px}
+.power-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.07);pointer-events:none;transition:border-color .3s}
+.power-ring.r2{inset:9px;border-color:rgba(255,255,255,.04)}
+.power-spin{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#ffffff;border-right-color:rgba(255,255,255,.28);animation:spin .95s linear infinite;display:none;pointer-events:none;z-index:3}
+.home.connecting .power-spin{display:block}
+.home.active .power-ring.r1{border-color:rgba(255,255,255,.4);animation:powerPulse 2.6s ease-out infinite}
+.home.active .power-ring.r2{border-color:rgba(255,255,255,.22)}
+@keyframes powerPulse{0%{transform:scale(.94);opacity:.9}100%{transform:scale(1.13);opacity:0}}
+.power{width:116px;height:116px;border-radius:50%;border:1px solid var(--line2);background:radial-gradient(circle at 35% 28%,#1d1d1d,#0a0a0a 74%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;z-index:2;transition:background .3s,border-color .3s,box-shadow .3s,transform .15s}
+.power svg{width:38px;height:38px;color:var(--muted);transition:color .3s}
+.power span{font-size:8.5px;font-weight:800;letter-spacing:.24em;color:var(--dim);padding-left:.24em;transition:color .3s}
+.power:hover{border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+.power:active{transform:scale(.97)}
+.home.active .power{background:linear-gradient(135deg,#ffffff,#c9c9c9);border-color:transparent;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 44px rgba(255,255,255,.28),0 0 90px rgba(255,255,255,.12)}
+.home.active .power svg,.home.active .power span{color:#0a0a0a}
+.home.err .power{border-color:rgba(255,255,255,.5);box-shadow:0 0 28px rgba(255,255,255,.12)}
+.power-cap-wrap{height:32px;display:flex;align-items:center;justify-content:center;margin-top:-4px}
+.pulse{display:none;width:180px;height:30px;image-rendering:pixelated;image-rendering:crisp-edges}
+.home.active .pulse{display:block}
+.home.active .power-cap{display:none}
+.power-cap{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.01em;transition:color .2s}
+.home.active .power-cap{color:var(--text)}
+.home.active-dpi .power{background:linear-gradient(135deg,#d6d6d6,#8f8f8f);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 34px rgba(255,255,255,.18)}
+.home.active-dpi .power svg,.home.active-dpi .power span{color:#0a0a0a}
+.home-meta{display:flex;align-items:center;justify-content:center;gap:10px;font-size:10.5px;color:var(--dim);flex-wrap:wrap;max-width:420px;margin-top:5px}
+.home-meta b{color:var(--muted);font-weight:700}
+.home-profile{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:5px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:11px;color:var(--muted);max-width:250px;transition:border-color .15s,color .15s}
+.home-profile:hover{border-color:var(--line2);color:var(--text)}
+.home-profile .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-checks{display:flex;align-items:center;gap:7px;margin-top:5px}
+.checks-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.dot{width:7px;height:7px;border-radius:50%;background:#3a3a3a;display:inline-block}
+.dot.g{background:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.75)} .dot.r{background:var(--red)} .dot.y{background:#bdbdbd;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.adminbar{display:none;align-items:center;justify-content:space-between;gap:8px;position:absolute;top:4px;left:12px;right:56px;padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:#e8e8e8;font-size:10.5px;font-weight:600;z-index:6}
+.adminbar.on{display:flex}
+.adminbar .btn{height:26px;padding:0 9px;font-size:10.5px;border-radius:8px}
+
+/* settings */
+.settings{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--win);z-index:5;opacity:0;pointer-events:none;transform:translateX(18px);transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+#app.settings-open .settings{opacity:1;pointer-events:auto;transform:none}
+#app.settings-open .home{opacity:0;pointer-events:none;transform:translateX(-12px)}
+.set-head{display:flex;align-items:center;gap:10px;padding:4px 14px 8px;flex-shrink:0}
+.set-back{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.035);display:grid;place-items:center;color:var(--muted);transition:background .15s,color .15s,border-color .15s}
+.set-back:hover{background:rgba(255,255,255,.08);color:var(--text);border-color:var(--line2)}
+.set-back svg{width:16px;height:16px}
+.set-title{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.set-brand-mini{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.set-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 12px 8px;flex-shrink:0;border-bottom:1px solid var(--line)}
+.set-tabs::-webkit-scrollbar{display:none}
+.set-tab{display:flex;align-items:center;justify-content:flex-start;gap:4px;height:28px;padding:0 7px;border-radius:5px;font-size:10px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
+.set-tab svg{width:13px;height:13px;flex-shrink:0}
+.set-tab:hover{color:var(--text);background:rgba(255,255,255,.035)}
+.set-tab.on{color:var(--text);background:rgba(255,255,255,.065);border-color:var(--line)}
+.set-pages{flex:1;overflow:auto;padding:10px 14px 16px;position:relative;z-index:2;scrollbar-gutter:stable}
+.page{display:none}
+.page.on{display:block}
+.page.on.from-right{animation:pageInR .24s cubic-bezier(.2,.8,.2,1)}
+.page.on.from-left{animation:pageInL .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes pageInR{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes pageInL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+
+/* settings content (adapted old blocks) */
+.h{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:11.5px;margin-top:3px;line-height:1.4}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ph>div:first-child{min-width:0}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.col{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px}
+.card h3{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;padding:6px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row span:first-child{color:var(--muted)}
+.row b{font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.10);color:#dddddd;letter-spacing:.03em;white-space:nowrap}
+.tag.p{background:rgba(255,255,255,.13);color:#f0f0f0}
+.tag.ok{background:rgba(255,255,255,.10);color:#d8d8d8}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);gap:10px}
+.tg:first-of-type{border-top:0;padding-top:0}
+.tg .t{font-size:12.5px;font-weight:600;line-height:1.25} .tg .d{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.sw{width:38px;height:22px;border-radius:4px;background:#2c2c2c;position:relative;flex-shrink:0;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:2px;background:#f5f5f5;transition:transform .2s,background .2s}
+.sw.on{background:#f0f0f0} .sw.on:after{transform:translateX(16px);background:#0a0a0a}
+select{appearance:none;background:var(--panel2);border:1px solid var(--line2);color:var(--text);font:inherit;font-size:11.5px;padding:7px 28px 7px 10px;border-radius:5px;max-width:150px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238f8f9c' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+input,textarea{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:5px;color:var(--text);font:inherit;font-size:11.5px;padding:9px 10px;outline:none}
+input:focus,textarea:focus{border-color:rgba(255,255,255,.45)}
+textarea{height:86px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:11px}
+.addrow{display:flex;gap:6px;margin-bottom:9px}
+.addrow .btn{height:36px;padding:0 12px;font-size:11.5px}
+.addrow input{min-width:0;flex:1}
+.seg3{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+.seg3.two{grid-template-columns:1fr}
+.seg3 button{padding:9px 11px;border-radius:5px;border:1px solid var(--line);background:var(--panel);text-align:left;display:flex;flex-direction:column;gap:2px;transition:border-color .15s,background .15s}
+.seg3 button b{font-size:12px}.seg3 button span{font-size:10.5px;color:var(--muted);line-height:1.3}
+.seg3 button.on{border-color:rgba(255,255,255,.38);background:rgba(255,255,255,.06)}
+.rlabel{font-size:10px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin:14px 0 0;display:flex;gap:6px;align-items:center}
+.autocard{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px}
+.autocard.hide{display:none}
+.android-only{display:none}
+.autocard .grow{flex:1;min-width:0}
+.autocard .t{font-weight:700;font-size:12px}.autocard .d{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.3}
+.ai2{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:11px;flex-shrink:0}
+#rlists{position:relative;margin-top:10px}
+#rlists.dis .card{opacity:.35;pointer-events:none}
+.rdis{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:12px;padding:30px}
+#rlists.dis .rdis{display:flex}
+.chips{display:flex;flex-wrap:wrap;gap:5px;max-height:120px;overflow:auto}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px 4px 9px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);font-size:10.5px;font-weight:600}
+.chip button{color:var(--dim);font-size:13px;line-height:1;padding:0 2px}.chip button:hover{color:var(--red)}
+.apps{display:flex;flex-direction:column;max-height:180px;overflow:auto}
+.app{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:11.5px}
+.app:first-child{border-top:0}
+.app .ai{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:11px;flex-shrink:0}
+.app .grow{flex:1;min-width:0}.app .p{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strats{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow:auto;padding-right:2px}
+.strat{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:5px;border:1px solid var(--line);background:rgba(0,0,0,.18);text-align:left;width:100%;transition:border-color .15s,background .15s}
+.strat:hover{border-color:var(--line2)}
+.strat.on{border-color:rgba(255,255,255,.38);background:rgba(255,255,255,.06)}
+.radio{width:15px;height:15px;border-radius:50%;border:2px solid var(--line2);flex-shrink:0;display:grid;place-items:center}
+.strat.on .radio{border-color:#f5f5f5} .strat.on .radio:after{content:"";width:7px;height:7px;border-radius:50%;background:#f5f5f5}
+.strat .t{font-weight:700;font-size:11.5px} .strat .grow{flex:1}
+.auto{margin-top:9px;padding:10px;border-radius:11px;border:1px dashed rgba(255,255,255,.24);display:flex;align-items:center;gap:9px}
+.auto .grow{flex:1} .auto .t{font-weight:700;font-size:12px} .auto .d{font-size:10px;color:var(--muted);line-height:1.3}
+.auto .btn{height:32px;padding:0 11px;font-size:11px}
+.bar{height:5px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:6px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+.log{background:#050505;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;line-height:1.65;height:310px;overflow:auto;color:#cccccc;margin-top:10px;user-select:text;-webkit-user-select:text}
+.log .ts{color:var(--dim)} .log .ok{color:#ffffff} .log .in{color:#cfcfcf} .log .wr{color:#ababab}
+.pgroup .gh{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:11.5px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+.pgroup .gh .grow{flex:1}
+.plist{display:flex;flex-direction:column;gap:5px}
+.prof{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:5px;border:1px solid var(--line);background:var(--panel);width:100%;text-align:left;transition:border-color .15s}
+.prof:hover{border-color:var(--line2)}
+.prof.on{border-color:rgba(255,255,255,.38);background:rgba(255,255,255,.06)}
+.prof .grow{flex:1;min-width:0}
+.prof .t{font-weight:700;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof .d{font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ping{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.ping.g{color:#ffffff}.ping.y{color:#bbbbbb}.ping.r{color:#777777}
+.pdel{color:var(--dim);padding:2px 4px;border-radius:5px;font-size:14px}.pdel:hover{color:#ffffff;background:rgba(255,255,255,.08)}
+.empty{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.02)}
+.empty .grow{flex:1}.empty .t{font-weight:700;font-size:12px}.empty .d{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.empty .btn{height:34px;padding:0 11px;font-size:11px}
+.fl{width:26px;height:19px;border-radius:5px;object-fit:cover;flex-shrink:0;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.fl-none{display:grid;place-items:center;background:var(--panel2);color:var(--dim)}.fl-none svg{width:13px;height:13px}
+.fls{width:16px;height:12px;border-radius:2px;object-fit:cover;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.fls.fl-none{display:inline-grid;width:16px;height:12px}.fls.fl-none svg{width:10px;height:10px}
+.prof .flag{display:none}
+.ipv{font-variant-numeric:tabular-nums;color:var(--dim)}
+.psearch{margin-top:10px}
+.gh.sub{cursor:pointer;padding:8px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--line);margin-bottom:6px}
+.gh.sub:hover{border-color:var(--line2)}
+.gh.sub.closed{margin-bottom:0}
+.gh .chev{display:inline-block;transition:transform .2s;transform:rotate(90deg);font-size:14px;color:var(--muted);width:10px}
+.gh.closed .chev{transform:rotate(0)}
+.gflags{display:flex;gap:2px}
+.pwrow{padding-top:9px;border-top:1px solid var(--line);margin-top:3px}
+#lanPw,#wifiPw{font-family:ui-monospace,Consolas,monospace;letter-spacing:.03em;flex:2;font-size:11px}
+.pwrow .btn{padding:0 10px}
+.nearby{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.nearby:empty{display:none}
+.near{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.035)}
+.near .ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#e8e8e8;flex-shrink:0}
+.near .grow{flex:1;min-width:0}.near .t{font-weight:700;font-size:11.5px}.near .d{font-size:10px;color:var(--muted)}
+.near .btn{height:30px;font-size:11px;padding:0 10px}
+.complist{margin-top:6px;display:grid;grid-template-columns:1fr;gap:6px}
+.comp{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.comp .grow{flex:1;min-width:0}.comp .t{font-size:11.5px;font-weight:700}.comp .d{font-size:10px;color:var(--muted)}
+.aeCard{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.08),transparent 60%),var(--panel)}
+.aeCard::after{content:"";position:absolute;right:-50px;bottom:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06),transparent 70%);pointer-events:none}
+.aeTop{display:flex;align-items:center;gap:10px}
+.aeMark{width:38px;height:38px;flex:none;filter:drop-shadow(0 4px 12px rgba(255,255,255,.15))}
+.aeName{font-size:15px;font-weight:800;letter-spacing:.24em}
+.aeTag{font:600 9px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em;color:var(--muted);margin-top:2px}
+.aeText{color:var(--muted);font-size:11px;line-height:1.5;flex:1}
+.aeTg{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:5px;background:#f2f2f2;color:#0a0a0a;font-weight:700;font-size:12px}
+.aeTg svg{width:16px;height:16px;flex:none}
+.aeTg b{margin-left:auto;font-weight:600;font-size:11px;opacity:.85}
+.hpick{display:none}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.28);padding:4px;border-radius:10px;margin:12px 0}
+.tabs button{flex:1;height:30px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.tabs button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.tpane{display:none}.tpane.on{display:block}
+.det{font-size:11px;color:var(--muted);margin-top:7px;min-height:16px;line-height:1.4}
+.det.ok{color:var(--green)}.det.bad{color:var(--red)}
+.drop{border:1.5px dashed var(--line2);border-radius:12px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:5px;align-items:center;cursor:pointer}
+.drop:hover{border-color:rgba(255,255,255,.45)}
+
+/* modal / toast */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
+.modal.on{display:flex;animation:fade .2s}
+.mbox{width:440px;max-width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.toast{position:absolute;bottom:14px;left:50%;transform:translate(-50%,16px);background:#171717;border:1px solid var(--line2);padding:9px 14px;border-radius:6px;font-size:11.5px;opacity:0;transition:all .28s;pointer-events:none;z-index:30;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fx-hidden{opacity:0!important}
+#fxCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;pointer-events:none}
+html.fx-capture *,html.fx-capture *::before,html.fx-capture *::after{transition:none!important;animation:none!important}
+html.fx-capture #app.settings-open .settings{opacity:1!important;pointer-events:auto!important}
+html.fx-capture #app.settings-open .home{opacity:0!important;pointer-events:none!important}
+html.fx-capture #app:not(.settings-open) .home{opacity:1!important;pointer-events:auto!important}
+html.fx-capture #app:not(.settings-open) .settings{opacity:0!important;pointer-events:none!important}
+</style>
+<script src="android-core.js"></script>
+<script src="foxynet-logo-data.js"></script>
+<script src="particles.js"></script>
+<script src="foxynet-splash.js"></script>
+</head>
+<body>
+<div class="outer">
+<div class="win" id="win">
+  <div class="titlebar">
+    <div class="tb-brand">
+      <img class="brand-logo" src="foxynet-logo.png" alt="FoxyNet">
+    </div>
+    <div class="tb-ctrls">
+      <span onclick="API&&API.win.min()"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></span>
+      <span onclick="API&&API.win.close()"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></span>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="glow" id="g1" style="width:320px;height:320px;left:-130px;top:-110px;background:#4a4a4a"></div>
+    <div class="glow" id="g2" style="width:300px;height:300px;right:-120px;bottom:-120px;background:#3a3a3a;opacity:.3"></div>
+
+    <div id="app">
+      <!-- HOME -->
+      <section id="homeView" class="home">
+        <div class="adminbar" id="adminBar"><span>Для VPN и обхода DPI нужны права администратора</span><button class="btn" onclick="relaunchAdmin()">Перезапустить с правами</button></div>
+        <button class="gear" id="openSettings" title="Настройки" onclick="openSettings()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+        <div class="state" id="stateT">Отключено</div>
+        <div class="state-sub" id="stateS">Трафик идёт напрямую</div>
+        <div class="mode-switch" id="modeSwitch">
+          <button data-m="off" class="on">OFF</button>
+          <button data-m="vpn">VPN</button>
+          <button data-m="dpi">DPI</button>
+        </div>
+        <div class="power-wrap">
+          <div class="power-ring r1"></div><div class="power-ring r2"></div><div class="power-spin"></div>
+          <button class="power" id="orb" title="Включить VPN">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+            <span>VPN</span>
+          </button>
+        </div>
+        <div class="power-cap-wrap">
+          <div class="power-cap" id="powerCap">Включить VPN</div>
+          <canvas class="pulse" id="pulse" width="180" height="30" title="Передача данных"></canvas>
+        </div>
+        <button class="home-profile" id="homeProfile" onclick="go('profiles')" title="Профили"><span class="nm" id="hpName">Добавить ключ</span></button>
+        <div class="home-meta">
+          <span><b id="v1">—</b></span><span>·</span>
+          <span id="v2">00:00:00</span><span>·</span>
+          <span>↓ <b id="rx">0 Б</b></span><span>↑ <b id="tx">0 Б</b></span>
+        </div>
+        <div class="home-checks" id="checks">
+          <span class="checks-label">YouTube</span><i class="dot"></i>
+          <span class="checks-label" style="margin-left:3px">Discord</span><i class="dot"></i>
+          <span class="checks-label" style="margin-left:3px">Telegram</span><i class="dot"></i>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="settingsView" class="settings">
+        <div class="set-head">
+          <button class="set-back" id="settingsBack" onclick="closeSettings()" title="Назад">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="set-title">Настройки</div>
+          <div class="set-brand-mini">FoxyNet</div>
+        </div>
+        <nav class="set-tabs" id="setTabs">
+          <button class="set-tab" data-p="profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg><span>Профили</span></button>
+          <button class="set-tab" data-p="routes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg><span>Маршруты</span></button>
+          <button class="set-tab" data-p="dpi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M4 17h6"/><circle cx="17" cy="7" r="3"/><circle cx="13" cy="17" r="3"/></svg><span>DPI</span></button>
+          <button class="set-tab" data-p="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg><span>Раздача</span></button>
+          <button class="set-tab" data-p="tg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 9-7"/></svg><span>Telegram</span></button>
+          <button class="set-tab" data-p="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Журнал</span></button>
+          <button class="set-tab" data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.2.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.2-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Приложение</span></button>
+        </nav>
+        <div class="set-pages">
+
+          <!-- PROFILES -->
+          <div class="page" id="p-profiles">
+            <div class="ph"><div><div class="h">Профили</div><div class="sub">Ваши VPN-ключи и подписки. Активен один профиль.</div></div></div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap">
+              <select id="autoPingSel" title="Автоматическая проверка пинга" onchange="setAutoPing(+this.value)" style="max-width:135px"><option value="0">Автопинг: выкл</option><option value="1">Автопинг: 1 мин</option><option value="5">Автопинг: 5 мин</option><option value="15">Автопинг: 15 мин</option></select>
+              <button class="btn ghost" onclick="pingAll()">Пинг всех</button>
+              <button class="btn" style="height:38px;font-size:12px;margin-left:auto" onclick="openAdd()">+ Добавить</button>
+            </div>
+            <div id="nearby" class="nearby"></div>
+            <input id="profSearch" class="psearch" placeholder="Поиск по названию, стране, IP…" oninput="setProfQuery(this.value)">
+            <div id="profList" style="margin-top:10px;display:flex;flex-direction:column;gap:12px"></div>
+          </div>
+
+          <!-- ROUTES -->
+          <div class="page" id="p-routes">
+            <div class="h">Маршруты</div>
+            <div class="sub">Что пускать через VPN. Работает для любого профиля, изменения применяются сразу.</div>
+            <div class="rlabel">Умные режимы <span class="tag ok">авто-списки</span></div>
+            <div class="seg3" id="rmode">
+              <button data-r="all"><b>Весь трафик</b><span>Всё через VPN</span></button>
+              <button data-r="noru"><b>Кроме российских</b><span>.ru, Госуслуги, банки — напрямую</span></button>
+              <button data-r="blocked"><b>Только заблокированные</b><span>Через VPN только то, что блокируют в РФ</span></button>
+            </div>
+            <div class="rlabel">Свои правила</div>
+            <div class="seg3 two" id="rmode2">
+              <button data-r="only"><b>Только выбранные</b><span>Ваш список — через VPN, остальное напрямую</span></button>
+              <button data-r="except"><b>Все, кроме выбранных</b><span>Ваш список — напрямую</span></button>
+            </div>
+            <div class="card autocard" id="autocard">
+              <div class="ai2" id="acIco">RU</div>
+              <div class="grow"><div class="t" id="acT"></div><div class="d" id="acD"></div></div>
+              <div class="acRight" style="text-align:right"><div class="t" id="acN"></div><div class="d" id="acU">—</div></div>
+              <button class="btn ghost acBtn" id="geoBtn" onclick="updAuto()">Обновить</button>
+            </div>
+            <div class="grid2" id="rlists">
+              <div class="card">
+                <h3><span>Сайты <span class="tag" id="roleS"></span></span><span class="mini" id="cntSites"></span></h3>
+                <div class="addrow"><input id="siteIn" placeholder="youtube.com, *.discord.gg, 1.2.3.0/24" onkeydown="if(event.key==='Enter')addSite()"><button class="btn ghost" onclick="addSite()">Добавить</button></div>
+                <div class="chips" id="sites"></div>
+                <div class="mini" style="margin-top:8px;line-height:1.4">Поддомены включаются автоматически. Можно указать IP или подсеть.</div>
+              </div>
+              <div class="card" id="appsCard">
+                <h3><span>Приложения <span class="tag" id="roleA"></span></span><span class="mini" id="cntApps"></span></h3>
+                <div class="addrow"><input id="appIn" placeholder="Поиск по приложениям" oninput="renderApps()"><button class="btn ghost" onclick="addExe()" data-mac="Выбрать приложение">Выбрать .exe</button></div>
+                <div id="apps" class="apps"></div>
+              </div>
+              <div class="card android-only" id="splitCard">
+                <h3><span>Раздельный VPN <span class="tag" id="splitTag">выключен</span></span><span class="mini" id="splitCnt"></span></h3>
+                <div class="seg3" id="splitMode">
+                  <button data-s="off"><b>Выключен</b><span>Все приложения выходят через VPN</span></button>
+                  <button data-s="only"><b>Только выбранные</b><span>Выбранные приложения — через VPN, остальные напрямую</span></button>
+                  <button data-s="except"><b>Все, кроме выбранных</b><span>Выбранные приложения — напрямую, остальные через VPN</span></button>
+                </div>
+                <div class="addrow" style="margin-top:10px"><input id="splitSearch" placeholder="Поиск приложений" oninput="renderSplitApps()"><button class="btn ghost" onclick="clearSplitApps()">Сбросить</button></div>
+                <div id="splitApps" class="sapps"></div>
+                <div class="mini" id="splitHint" style="margin-top:8px;line-height:1.4"></div>
+              </div>
+              <div class="rdis" id="rdis">В режиме «Весь трафик» весь трафик идёт через VPN — списки не используются.</div>
+            </div>
+          </div>
+
+          <!-- DPI -->
+          <div class="page" id="p-dpi">
+            <div class="ph"><div><div class="h">Обход DPI</div><div class="sub" data-mac="tpws из zapret · без VPN, сайты из списков zapret и голос Discord идут напрямую">Стратегии zapret от flowseal · без VPN, трафик идёт напрямую</div></div>
+              <button class="btn ghost" id="dpiToggle" onclick="toggleDpi()">Включить обход DPI</button></div>
+            <div class="grid2">
+              <div class="card">
+                <h3>Стратегия <span class="tag p" data-mac="tpws">zapret</span></h3>
+                <div class="strats" id="strats"></div>
+                <div class="auto desktop-only">
+                  <div class="grow"><div class="t">Автоподбор</div><div class="d" id="autoD">Перебрать стратегии и выбрать ту, с которой открываются YouTube и Discord</div><div class="bar" id="autoBar"><i></i></div></div>
+                  <button class="btn ghost" id="autoBtn" onclick="autoPick()">Запустить</button>
+                </div>
+              </div>
+              <div class="card desktop-only">
+                <h3>Параметры</h3>
+                <div class="tg gameRow"><div><div class="t">Игровой фильтр</div><div class="d">Порты 1024–65535 для игр</div></div>
+                  <select id="gameSel" onchange="saveDpi({game:this.value})"><option value="off">Выключен</option><option value="all">TCP и UDP</option><option value="tcp">Только TCP</option><option value="udp">Только UDP</option></select></div>
+                <div class="tg gameRow"><div><div class="t">YouTube WS</div><div class="d">Профиль zapret 2.0 для загрузки видео с YouTube</div></div>
+                  <select id="ytwsSel" onchange="saveDpi({youtubeWs:this.value==='on'})"><option value="on">Включён</option><option value="off">Выключен</option></select></div>
+                <div class="tg"><div><div class="t">IPSet</div><div class="d">Обход по спискам IP-адресов</div></div>
+                  <select id="ipsetSel" onchange="saveDpi({ipset:this.value})"><option value="none">Выключен</option><option value="list">По списку</option><option value="any">Любые IP</option></select></div>
+              </div>
+              <div class="card desktop-only">
+                <h3>Списки</h3>
+                <div class="row"><span>list-general.txt</span><b id="lsG">—</b></div>
+                <div class="row"><span>list-google.txt</span><b id="lsGg">—</b></div>
+                <div class="row"><span>IPSet</span><b id="lsIp">—</b></div>
+                <button class="btn ghost wide" style="margin-top:8px" id="ipsetBtn" onclick="updIpset()">Обновить список IP</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHARE -->
+          <div class="page" id="p-share">
+            <div class="h">Раздача</div>
+            <div class="sub">Поделиться своим VPN с другими устройствами — сам ключ при этом никому не передаётся</div>
+            <div class="grid2">
+              <div class="card">
+                <div class="tg" style="padding-top:0;border:0"><div><div class="t" style="font-size:13px">VPN в локальной сети</div><div class="d" id="lanStatus">Выключено</div></div><button class="sw" id="swLan" onclick="toggleLan(this)"></button></div>
+                <div class="row"><span>Имя в сети</span><b id="lanName">—</b></div>
+                <div class="row"><span>Адрес</span><b id="lanAddr" style="font-variant-numeric:tabular-nums">—</b></div>
+                <div class="pwrow"><span class="mini">Пароль для подключения</span>
+                  <div class="addrow" style="margin:6px 0 0"><input id="lanPw" spellcheck="false"><button class="btn ghost" title="Новый случайный" onclick="shareSet({regen:true})">🎲</button><button class="btn ghost" onclick="shareSet({password:$('#lanPw').value.trim()})">Сохранить</button></div></div>
+                <div class="mini" style="margin-top:9px;line-height:1.5">Компьютеры с FoxyNet в этой сети сами увидят ваш ПК во вкладке «Профили» и подключатся по паролю. Работает, пока у вас включён VPN.</div>
+              </div>
+              <div class="card" id="wifiCard">
+                <div class="tg" style="padding-top:0;border:0"><div><div class="t" style="font-size:13px">Точка доступа Wi-Fi</div><div class="d" id="wifiStatus">Проверяю…</div></div><button class="sw" id="swWifi" onclick="toggleWifi(this)"></button></div>
+                <div class="row"><span>Сеть</span><b>FoxyNet</b></div>
+                <div class="row"><span>Подключено</span><b id="wifiClients">—</b></div>
+                <div class="pwrow"><span class="mini">Пароль Wi-Fi</span>
+                  <div class="addrow" style="margin:6px 0 0"><input id="wifiPw" spellcheck="false"><button class="btn ghost" title="Новый случайный" onclick="shareSet({wifiRegen:true})">🎲</button><button class="btn ghost" onclick="shareSet({wifiPassword:$('#wifiPw').value})">Сохранить</button></div></div>
+                <div class="mini" style="margin-top:9px;line-height:1.5">Телефоны и любые устройства подключаются к Wi-Fi «FoxyNet» и выходят в интернет через этот ПК — с VPN, если он включён. Нужен модуль Wi-Fi.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TELEGRAM -->
+          <div class="page" id="p-tg">
+            <div class="h">Telegram</div>
+            <div class="sub">TG WS Proxy от flowseal · ускоряет Telegram Desktop без VPN</div>
+            <div class="grid2">
+              <div class="card">
+                <div class="tg" style="padding-top:0;border:0"><div><div class="t" style="font-size:13px">Telegram-прокси</div><div class="d" id="tgStatus">Выключен</div></div><button class="sw" id="swTg" onclick="toggleTg(this)"></button></div>
+                <div class="row"><span>Адрес</span><b id="tgAddr">127.0.0.1:1443</b></div>
+                <div class="row"><span>Тип</span><b>MTProto</b></div>
+                <div class="row"><span>Версия</span><b id="tgVer">—</b></div>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+                  <button class="btn wide" style="height:38px;font-size:12px" onclick="tgOpen()">Подключить в Telegram</button>
+                  <button class="btn ghost wide" onclick="tgCopy()">Скопировать ссылку</button>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Как это работает</h3>
+                <div class="mini" style="line-height:1.6" data-en="The app runs a proxy at <b>127.0.0.1:1443</b> on your computer. Telegram Desktop connects to it, and the proxy forwards the same encrypted Telegram traffic over WebSocket — this makes it harder to throttle.<br><br>1. Turn on the switch.<br>2. Click “Connect in Telegram” and confirm the proxy in Telegram.<br><br>Works with any FoxyNet mode. If photos or videos do not load, open the TG WS Proxy tray icon → “Settings” and leave only <b>4:149.154.167.220</b> in DC → IP.">
+                  Программа поднимает на компьютере прокси <b>127.0.0.1:1443</b>. Telegram Desktop подключается к нему, а прокси передаёт тот же зашифрованный трафик Telegram через WebSocket — так его труднее замедлить.<br><br>
+                  1. Включите переключатель.<br>
+                  2. Нажмите «Подключить в Telegram» и подтвердите прокси в Telegram.<br><br>
+                  Работает вместе с любым режимом FoxyNet. Если не грузятся фото или видео — откройте значок TG WS Proxy в трее → «Настройки» и оставьте в DC → IP только <b>4:149.154.167.220</b>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOGS -->
+          <div class="page" id="p-logs">
+            <div class="h">Журнал</div>
+            <div class="sub">События службы FoxyNet</div>
+            <div class="log" id="log"></div>
+          </div>
+
+          <!-- SETTINGS -->
+          <div class="page" id="p-settings">
+            <div class="h">Приложение</div>
+            <div class="sub">Поведение FoxyNet и обновления</div>
+            <div class="grid2">
+              <div class="card">
+                <h3>Приложение</h3>
+                <div class="tg"><div><div class="t">Язык</div><div class="d">Language</div></div>
+                  <select id="langSel" onchange="setLang(this.value)"><option value="auto">Как в системе</option><option value="ru">Русский</option><option value="en">English</option></select></div>
+                <div class="tg"><div><div class="t" data-mac="Открывать при входе в систему">Запускать с Windows</div><div class="d" data-mac="В строке меню, без окна">Свёрнуто в трей, с правами администратора</div></div><button class="sw" id="swAuto" onclick="toggleAuto(this)"></button></div>
+                <div class="tg"><div><div class="t">Восстанавливать режим</div><div class="d">Включать последний режим при запуске</div></div><button class="sw" id="swRestore" onclick="toggleSet(this,'restoreMode')"></button></div>
+                <div class="tg"><div><div class="t">Строгая маршрутизация</div><div class="d">Программы не смогут обойти VPN, пока он включён</div></div><button class="sw" id="swStrict" onclick="toggleSet(this,'strict')"></button></div>
+              </div>
+              <div class="card aeCard">
+                <div class="aeTop">
+                  <svg class="aeMark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.18-1.49 3.14-1.18 3.14-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.26 5.69.42.36.78 1.08.78 2.18v3.24c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                  <div><div class="aeName">GITHUB</div><div class="aeTag">MITSUKONYA / FOXYNET</div></div>
+                </div>
+                <div class="aeText">Исходный код, релизы, промо-материалы и обновления FoxyNet — в репозитории на GitHub.</div>
+                <button class="aeTg" onclick="openGithub()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+                  <span>Открыть GitHub</span><b>MitsuKoNya/FoxyNet</b>
+                </button>
+              </div>
+              <div class="card">
+                <h3>Обновления <button class="mini" id="updBtn" onclick="runUpdates()">Проверить сейчас</button></h3>
+                <div class="row"><span>Версия приложения</span><b id="appVer">—</b></div>
+                <div class="tg" style="padding-top:0;border:0"><div><div class="t">Автообновление</div><div class="d">Приложение и движки: проверка при запуске и каждые 6 часов, установка автоматически. По умолчанию выключено</div></div><button class="sw" id="swAutoUpd" onclick="toggleSet(this,'autoUpdate')"></button></div>
+                <div class="tg"><div><div class="t">Обновления через VPN</div><div class="d">Если напрямую не скачивается</div></div>
+                  <select id="vpnUpdSel" onchange="setVpnUpd(this.value)"><option value="ask">Спрашивать</option><option value="always">Всегда разрешать</option><option value="never">Никогда</option></select></div>
+                <div id="compList" class="complist"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- MODALS -->
+      <div class="modal" id="modal" onclick="if(event.target===this)closeAdd()">
+        <div class="mbox">
+          <div class="ph"><div class="h" style="font-size:16px">Добавить профиль</div><button class="mini" onclick="closeAdd()" style="font-size:20px">×</button></div>
+          <div class="tabs" id="addTabs"><button class="on" data-t="link">Ссылка / ключ</button><button data-t="sub">Подписка</button><button data-t="file">Файл</button></div>
+          <div class="tpane on" id="t-link">
+            <textarea id="linkIn" placeholder="Ключ или ссылка: vpn://, vless://, vmess://, trojan://, ss://, ssr://, hy2://, hysteria://, tuic://, anytls://, socks5://, wireguard:// — или ссылка на подписку (https://, happ://add/…)" oninput="detect()"></textarea>
+            <div class="det" id="det">Можно несколько строк. Подписки: список ссылок, base64, Clash YAML, sing-box JSON, Xray JSON.</div>
+            <div style="display:flex;gap:6px;margin-top:10px"><button class="btn ghost" onclick="paste()">Из буфера обмена</button><span style="flex:1"></span><button class="btn" id="linkBtn" style="height:38px;font-size:12px" onclick="addLink()">Добавить</button></div>
+          </div>
+          <div class="tpane" id="t-sub">
+            <input id="subName" placeholder="Название подписки">
+            <input id="subUrl" placeholder="https://… или happ://add/… — любые форматы подписок" style="margin-top:7px">
+            <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="subBtn" style="height:38px;font-size:12px" onclick="addSub()">Импортировать</button></div>
+          </div>
+          <div class="tpane" id="t-file">
+            <label class="drop" for="fileIn"><div style="font-size:24px">⇪</div><b>Выберите файл</b><span class="mini">.conf WireGuard / AmneziaWG, .txt со ссылками, .yaml (Clash), .json (sing-box / Xray)</span></label>
+            <input type="file" id="fileIn" accept=".conf,.txt,.vpn,.yaml,.yml,.json" style="display:none" onchange="addFile(this)">
+          </div>
+        </div>
+      </div>
+      <div class="modal" id="askVpn">
+        <div class="mbox" style="width:400px">
+          <div class="h" style="font-size:16px">Обновления не скачиваются</div>
+          <div class="sub" id="askTxt" style="margin-top:7px;line-height:1.45"></div>
+          <div class="sub" style="margin-top:7px;line-height:1.45">Разрешить использовать VPN для загрузки обновлений? Будет использован активный профиль, только на время загрузки.</div>
+          <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" style="flex:1;height:38px;font-size:12px" onclick="answerVpn('once')">Да, сейчас</button>
+            <button class="btn ghost" style="flex:1;height:38px" onclick="answerVpn('always')">Да, всегда</button>
+            <button class="btn ghost" style="flex:1;height:38px" onclick="answerVpn('no')">Нет</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal" id="lanModal" onclick="if(event.target===this)this.classList.remove('on')">
+        <div class="mbox" style="width:380px">
+          <div class="h" style="font-size:16px" id="lanMTitle">Подключиться</div>
+          <div class="sub" style="margin-top:5px">Введите пароль, который показан на том компьютере в «Раздаче».</div>
+          <input id="lanMPw" type="password" placeholder="Пароль" style="margin-top:11px" onkeydown="if(event.key==='Enter')lanConnectGo()">
+          <div class="det" id="lanMErr"></div>
+          <div style="display:flex;gap:6px;margin-top:10px"><button class="btn ghost" style="flex:1;height:38px" onclick="$('#lanModal').classList.remove('on')">Отмена</button><button class="btn" id="lanMGo" style="flex:1;height:38px;font-size:12px" onclick="lanConnectGo()">Подключиться</button></div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="android-bridge.js"></script>
+<script src="flags.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Manrope';src:url('../app/ui/fonts/Manrope-400.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Manrope';src:url('../app/ui/fonts/Manrope-600.ttf') format('truetype');font-weight:600}
+@font-face{font-family:'Manrope';src:url('../app/ui/fonts/Manrope-700.ttf') format('truetype');font-weight:700}
+@font-face{font-family:'Manrope';src:url('../app/ui/fonts/Manrope-800.ttf') format('truetype');font-weight:800}
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#f5f5f5;font-family:Manrope,system-ui,sans-serif}
+.stage{position:relative;width:100%;height:100%;overflow:hidden;background:
+ radial-gradient(55% 70% at 15% 10%,rgba(255,255,255,.10),transparent 65%),
+ radial-gradient(50% 65% at 88% 82%,rgba(255,255,255,.07),transparent 65%),#000}
+.stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(72% 72% at 55% 45%,#000 25%,transparent 88%)}
+.copy{position:absolute;left:64px;top:64px;width:560px;z-index:3}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.brand img{height:48px;width:48px;border-radius:12px;box-shadow:0 12px 34px rgba(255,255,255,.16)}
+.brand b{font-size:20px;font-weight:800;letter-spacing:.22em}
+.brand i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;padding:4px 8px;border-radius:5px;background:#f2f2f2;color:#0a0a0a}
+h1{font-size:56px;line-height:1.04;font-weight:800;letter-spacing:-.025em}
+h1 em{font-style:normal;color:#fff;text-shadow:0 0 30px rgba(255,255,255,.35)}
+.lead{margin-top:18px;font-size:19px;line-height:1.48;color:#b6b6be;max-width:520px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px;max-width:540px}
+.chip{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:6px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);font-size:14px;font-weight:700}
+.chip:before{content:"";width:7px;height:7px;border-radius:1px;background:#fff}
+.shot{position:absolute;z-index:1;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.16);
+ box-shadow:0 44px 110px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6),0 0 110px rgba(255,255,255,.08);background:#000}
+.shot img{display:block;width:100%}
+.shot.tilt{transform:perspective(1700px) rotateY(-16deg) rotateX(4deg) rotateZ(1deg)}
+.hero .shot{width:700px;right:-30px;top:68px}
+.features .shot.main{width:560px;right:36px;top:54px;transform:perspective(1700px) rotateY(-12deg) rotateX(3deg)}
+.features .shot.back{width:440px;right:390px;top:250px;opacity:.62;transform:perspective(1700px) rotateY(-12deg) rotateX(3deg) rotateZ(-4deg)}
+.android .shot.phone{width:255px;right:96px;top:22px;border-radius:24px;z-index:2}
+.android .shot.tv{width:445px;right:36px;top:280px;opacity:.92;z-index:1}
+.square .copy{left:72px;top:82px;width:920px}
+.square h1{font-size:66px}
+.square .lead{max-width:800px;font-size:22px}
+.square .logo{position:absolute;left:50%;transform:translateX(-50%);bottom:105px;width:560px;z-index:2;filter:drop-shadow(0 20px 60px rgba(255,255,255,.12))}
+.foot{position:absolute;left:64px;bottom:38px;z-index:4;display:flex;align-items:center;gap:14px;color:#a9a9b3;font-size:13px;font-weight:700}
+.foot img{height:26px;width:26px;border-radius:6px}
+.foot span{letter-spacing:.08em}
+.foot b{color:#fff;font-weight:800}
+</style></head><body>
+<div class="stage" id="st"></div>
+<script>
+const q=new URLSearchParams(location.search), S=q.get('s')||'hero', L=q.get('lang')||'ru';
+const TX={
+ ru:{
+  hero:['VPN, который<br>выглядит <em>иначе</em>','FoxyNet — минималистичный VPN-клиент в чёрно-белом стиле. Свои ключи и подписки, обход DPI и Telegram-прокси — в одном приложении.',['Windows','macOS','Android','Android TV']],
+  features:['Все инструменты<br><em>в одном окне</em>','Маршруты, профили, обход DPI с автоподбором, Telegram-прокси и обновления из GitHub.',['AmneziaWG','VLESS','Hysteria 2','zapret 2.0','TG WS Proxy']],
+  android:['FoxyNet<br><em>на телефоне и ТВ</em>','Тот же минималистичный интерфейс, VPN через mihomo и автообновление с GitHub Releases.',['Android 7+','Android TV','ARM64','VPN']],
+  square:['FoxyNet','VPN-клиент для Windows, macOS, Android и Android TV.','']},
+ en:{
+  hero:['A VPN that<br>looks <em>different</em>','FoxyNet is a minimalist black-and-white VPN client. Your own keys and subscriptions, DPI bypass and Telegram proxy in one app.',['Windows','macOS','Android','Android TV']],
+  features:['Every tool<br><em>in one window</em>','Routing, profiles, DPI bypass with auto-pick, Telegram proxy and GitHub updates.',['AmneziaWG','VLESS','Hysteria 2','zapret 2.0','TG WS Proxy']],
+  android:['FoxyNet<br><em>on phone and TV</em>','The same minimalist interface, mihomo VPN core and GitHub Releases auto-updates.',['Android 7+','Android TV','ARM64','VPN']],
+  square:['FoxyNet','VPN client for Windows, macOS, Android and Android TV.','']}
+};
+const [h,lead,chips]=TX[L][S]; const st=document.getElementById('st'); st.className='stage '+S;
+const logo='src/foxynet-logo.png', icon='src/foxynet-icon.png';
+const shots=S==='hero'?`<div class="shot tilt"><img src="src/home-ru.png"></div>`
+ :S==='features'?`<div class="shot back"><img src="src/dpi-ru.png"></div><div class="shot main"><img src="src/profiles-ru.png"></div>`
+ :S==='android'?`<div class="shot tv"><img src="src/settings-ru.png"></div><div class="shot phone"><img src="src/android-phone.png"></div>`
+ :`<img class="logo" src="${logo}">`;
+st.innerHTML=`
+${shots}
+<div class="copy">
+ <div class="brand"><img src="${icon}"><b>FOXYNET</b><i>${S==='square'?'VPN':'VPN · '+['hero','features','android'][['hero','features','android'].indexOf(S)]?.toUpperCase()}</i></div>
+ <h1>${h}</h1><div class="lead">${lead}</div>
+ <div class="chips">${chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+</div>
+<div class="foot"><img src="${icon}"><span><b>github.com/MitsuKoNya/FoxyNet</b></span></div>`;
+</script></body></html>

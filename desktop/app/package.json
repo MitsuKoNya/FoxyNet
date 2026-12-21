@@ -1,0 +1,64 @@
+{
+  "name": "foxynet",
+  "productName": "FoxyNet",
+  "version": "2.1.0",
+  "description": "VPN-клиент для Windows, macOS, Android и Android TV",
+  "main": "main.js",
+  "author": "MitsuKoNya",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false
+    },
+    "appId": "ru.aether.aelink",
+    "productName": "FoxyNet",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "ui/**",
+      "assets/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator"
+    },
+    "nsis": {
+      "guid": "25f1b275-e439-5c0f-bf4e-b8eeec968ac5",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "FoxyNet",
+      "perMachine": true,
+      "artifactName": "FoxyNet-Setup-${version}.${ext}",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "include": "build/installer.nsh"
+    },
+    "extraResources": [
+      {
+        "from": "engines",
+        "to": "engines"
+      }
+    ],
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "buildDependenciesFromSource": false,
+    "directories": {
+      "output": "dist"
+    },
+    "publish": null
+  }
+}

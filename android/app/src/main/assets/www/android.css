@@ -1,0 +1,31 @@
+html,body{-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{-webkit-tap-highlight-color:transparent}
+button:focus,.strat:focus,.set-tab:focus,.prof:focus,.power:focus,.gear:focus,.set-back:focus,.home-profile:focus{outline:2px solid rgba(255,255,255,.85)!important;outline-offset:2px}
+@media (min-width:700px){
+  body{display:flex;align-items:center;justify-content:center;background:#000!important}
+  .outer{width:min(100vw,100vh);height:min(100vw,100vh);max-width:720px;max-height:720px;border:1px solid rgba(255,255,255,.09);box-shadow:0 0 80px rgba(0,0,0,.9);overflow:hidden;flex:none}
+  .win{width:100%;height:100%}
+}
+
+body.android .tb-ctrls{display:none}
+body.android .tb-brand{padding-left:14px}
+body.android .titlebar{height:40px}
+
+/* раздельный VPN и адаптивные карточки на телефоне */
+body.android #appsCard{display:none}
+body.android #splitCard{display:block}
+body.android .desktop-only{display:none!important}
+body.android .autocard{flex-wrap:wrap;row-gap:8px}
+body.android .autocard .acRight{text-align:left!important;display:flex;align-items:baseline;gap:8px;min-width:0}
+body.android .autocard .acBtn{flex-shrink:0}
+body.android .autocard .grow{flex:1 1 180px}
+.sapps{display:flex;flex-direction:column;max-height:260px;overflow:auto;margin-top:2px;border-top:1px solid var(--line)}
+.sapp{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 2px;border-bottom:1px solid var(--line);background:none;color:var(--text)}
+.sapp .ai{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-weight:800;font-size:12px;flex-shrink:0;color:#e8e8e8}
+.sapp .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sapp .nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sapp .pk{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sapp .chk{width:22px;height:22px;border-radius:6px;border:1px solid var(--line2);display:grid;place-items:center;font-size:12px;font-weight:800;color:transparent;flex-shrink:0}
+.sapp.on .ai{background:var(--grad);color:#0a0a0a}
+.sapp.on .chk{background:#f5f5f5;border-color:#f5f5f5;color:#0a0a0a}
+.sapp.on .nm{color:#fff}

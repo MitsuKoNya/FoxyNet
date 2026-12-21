@@ -1,0 +1,90 @@
+[
+ {
+  "file": "promo.html",
+  "query": {
+   "s": "hero",
+   "lang": "ru"
+  },
+  "out": "foxynet-1-hero-ru.png",
+  "w": 1280,
+  "h": 720,
+  "wait": 1200
+ },
+ {
+  "file": "promo.html",
+  "query": {
+   "s": "features",
+   "lang": "ru"
+  },
+  "out": "foxynet-2-features-ru.png",
+  "w": 1280,
+  "h": 720,
+  "wait": 1200
+ },
+ {
+  "file": "promo.html",
+  "query": {
+   "s": "android",
+   "lang": "ru"
+  },
+  "out": "foxynet-3-android-ru.png",
+  "w": 1280,
+  "h": 720,
+  "wait": 1200
+ },
+ {
+  "file": "promo.html",
+  "query": {
+   "s": "square",
+   "lang": "ru"
+  },
+  "out": "foxynet-4-square-ru.png",
+  "w": 1080,
+  "h": 1080,
+  "wait": 1200
+ },
+ {
+  "file": "promo.html",
+  "query": {
+   "s": "hero",
+   "lang": "en"
+  },
+  "out": "foxynet-1-hero-en.png",
+  "w": 1280,
+  "h": 720,
+  "wait": 1200
+ },
+ {
+  "file": "promo.html",
+  "query": {
+   "s": "features",
+   "lang": "en"
+  },
+  "out": "foxynet-2-features-en.png",
+  "w": 1280,
+  "h": 720,
+  "wait": 1200
+ },
+ {
+  "file": "promo.html",
+  "query": {
+   "s": "android",
+   "lang": "en"
+  },
+  "out": "foxynet-3-android-en.png",
+  "w": 1280,
+  "h": 720,
+  "wait": 1200
+ },
+ {
+  "file": "promo.html",
+  "query": {
+   "s": "square",
+   "lang": "en"
+  },
+  "out": "foxynet-4-square-en.png",
+  "w": 1080,
+  "h": 1080,
+  "wait": 1200
+ }
+]

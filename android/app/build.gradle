@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ru.foxynet.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ru.foxynet.app'
+        minSdk 21
+        targetSdk 34
+        versionCode 20100
+        versionName '2.1.0'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+
+    flavorDimensions 'device'
+    productFlavors {
+        phone {
+            dimension 'device'
+            applicationIdSuffix ''
+            resValue 'string', 'app_name', 'FoxyNet'
+        }
+        tv {
+            dimension 'device'
+            applicationIdSuffix '.tv'
+            resValue 'string', 'app_name', 'FoxyNet TV'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+}
+
+dependencies {
+    implementation files('libs/libmihomo.aar')
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21'
+}

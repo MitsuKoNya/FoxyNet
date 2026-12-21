@@ -131,16 +131,6 @@
       'license.actions.notice': 'Уведомление об авторстве',
       'license.actions.thirdParty': 'Сторонние компоненты',
 
-      'motion.eyebrow': 'В движении',
-      'motion.title': 'Из пикселей — в целый клиент.',
-      'motion.lead': 'Логотип FoxyNet собирается из пикселей прямо в браузере, а соседний ASCII-терминал добавляет цифровой ритм — всё на чистом JS, без тяжёлых библиотек.',
-      'motion.canvas.label': 'Сборка логотипа',
-      'motion.canvas.alt': 'Логотип FoxyNet: силуэт лисы и надпись FoxyNet',
-      'motion.canvas.caption': 'Логотип собирается из пикселей при появлении блока на экране и продолжает тихо мерцать.',
-      'motion.ascii.live': 'LIVE',
-      'motion.ascii.prompt': 'собрать логотип --live',
-      'motion.ascii.caption': 'ASCII-волна обновляется 18 раз в секунду и остаётся лёгкой даже на телефоне.',
-
       'footer.releases': 'Релизы',
       'footer.top': 'Наверх',
       'footer.licenseAria': 'Открыть файл LICENSE на GitHub',
@@ -272,16 +262,6 @@
       'license.actions.license': 'License text (GPL-3.0)',
       'license.actions.notice': 'Attribution notice',
       'license.actions.thirdParty': 'Third-party notices',
-
-      'motion.eyebrow': 'In motion',
-      'motion.title': 'From pixels to a single client.',
-      'motion.lead': 'The FoxyNet logo assembles from pixels right in your browser, while the ASCII terminal next to it adds a digital rhythm — all in vanilla JS, with no heavy libraries.',
-      'motion.canvas.label': 'Logo assembly',
-      'motion.canvas.alt': 'FoxyNet logo: a fox head and the FoxyNet wordmark',
-      'motion.canvas.caption': 'The logo assembles from pixels as the block enters the viewport, then keeps quietly shimmering.',
-      'motion.ascii.live': 'LIVE',
-      'motion.ascii.prompt': 'assemble logo --live',
-      'motion.ascii.caption': 'The ASCII wave refreshes 18 times a second and stays light even on a phone.',
 
       'footer.releases': 'Releases',
       'footer.top': 'Back to top',

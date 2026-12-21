@@ -49,7 +49,9 @@
   <main id="main">
     <!-- Hero -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="hero__bg" aria-hidden="true">
+        <canvas class="hero__ascii" id="ascii-bg"></canvas>
+      </div>
       <div class="container">
         <div class="hero__copy">
           <a class="release-pill" href="https://github.com/MitsuKoNya/FoxyNet/releases/latest" target="_blank" rel="noopener noreferrer">
@@ -109,64 +111,10 @@
             <dd data-i18n="stats.split">режима раздельного VPN</dd>
           </div>
         </dl>
-      </div>
-    </section>
 
-    <!-- Motion: pixel logo & ASCII -->
-    <section class="section section--motion" id="motion" aria-labelledby="motion-title">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow"><span class="eyebrow__num">FX</span><span data-i18n="motion.eyebrow">В движении</span></p>
-          <h2 class="section-title" id="motion-title" data-i18n="motion.title">Из пикселей — в целый клиент.</h2>
-          <p class="section-lead" data-i18n="motion.lead">Логотип FoxyNet собирается из пикселей прямо в браузере, а соседний ASCII-терминал добавляет цифровой ритм — всё на чистом JS, без тяжёлых библиотек.</p>
-        </header>
-
-        <div class="motion-grid">
-          <article class="motion-card reveal">
-            <div class="motion-card__bar">
-              <span class="motion-card__label"><span class="motion-dot" aria-hidden="true"></span><span data-i18n="motion.canvas.label">Сборка логотипа</span></span>
-              <span class="motion-card__tag" aria-hidden="true">CANVAS</span>
-            </div>
-            <div class="assembly-stage" id="assembly-stage" role="img" aria-label="Логотип FoxyNet: силуэт лисы и надпись FoxyNet" data-i18n-aria-label="motion.canvas.alt">
-              <canvas class="assembly-canvas" id="logo-canvas" aria-hidden="true"></canvas>
-              <img class="assembly-fallback" src="assets/foxynet-logo.png" alt="" width="520" height="411" loading="lazy" decoding="async">
-            </div>
-            <div class="motion-card__foot">
-              <p class="motion-card__caption" data-i18n="motion.canvas.caption">Логотип собирается из пикселей при появлении блока на экране и продолжает тихо мерцать.</p>
-            </div>
-          </article>
-
-          <article class="motion-card reveal" style="--delay: 80ms">
-            <div class="motion-card__bar">
-              <span class="ascii-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="motion-card__label motion-card__label--mono">FOXYNET · ASCII</span>
-              <span class="ascii-live"><span class="ascii-live__dot" aria-hidden="true"></span><span data-i18n="motion.ascii.live">LIVE</span></span>
-            </div>
-            <div class="ascii-body">
-              <div class="ascii-screen">
-                <pre class="ascii-art" id="ascii-art" aria-hidden="true">  ..:::::.....:=+****+=-:....:-----:..   
-  .....  ..:-=+***+=-:...:--=++=--:.     
-#####  ###  #   # #   # #   # ##### #####
-#     #   # #   # #   # ##  # #       #  
-#     #   #  # #   # #  # # # #       #  
-####  #   #   #     #   #  ## ####    #  
-#     #   #  # #    #   #   # #       #  
-#     #   # #   #   #   #   # #       #  
-#      ###  #   #   #   #   # #####   #  
-  ....   .:-=+***+=-:...::-=+++=-:..     
-      ..:-=++++=-:...:-=++*++=-:.        </pre>
-                <span class="ascii-scan" aria-hidden="true"></span>
-              </div>
-              <div class="ascii-prompt" aria-hidden="true">
-                <span class="ascii-prompt__sigil">foxy@net:~$</span>
-                <span class="ascii-prompt__cmd" data-i18n="motion.ascii.prompt">собрать логотип --live</span>
-                <span class="ascii-cursor"></span>
-              </div>
-            </div>
-            <div class="motion-card__foot">
-              <p class="motion-card__caption" data-i18n="motion.ascii.caption">ASCII-волна обновляется 18 раз в секунду и остаётся лёгкой даже на телефоне.</p>
-            </div>
-          </article>
+        <div class="logo-scene" id="assembly-stage" role="img" aria-label="FoxyNet">
+          <canvas class="assembly-canvas" id="logo-canvas" aria-hidden="true"></canvas>
+          <img class="assembly-fallback" src="assets/foxynet-logo.png" alt="" width="520" height="411" loading="lazy" decoding="async">
         </div>
       </div>
     </section>

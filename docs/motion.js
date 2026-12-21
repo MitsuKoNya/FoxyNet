@@ -1,16 +1,8 @@
 (() => {
   'use strict';
 
-  const stage = document.getElementById('assembly-stage');
-  const canvas = document.getElementById('logo-canvas');
-  const asciiArt = document.getElementById('ascii-art');
   const reduceMotion = typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (reduceMotion) {
-    // Static logo and static ASCII art are already in the markup; no animation loops are started.
-    return;
-  }
 
   const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
   const easeOut = (value) => 1 - Math.pow(1 - clamp01(value), 3);
@@ -19,6 +11,10 @@
   // ---------- Pixel logo assembly ----------
 
   function initLogoScene() {
+    if (reduceMotion) return;
+
+    const stage = document.getElementById('assembly-stage');
+    const canvas = document.getElementById('logo-canvas');
     if (!stage || !canvas || typeof canvas.getContext !== 'function') return;
 
     const ctx = canvas.getContext('2d');
@@ -36,7 +32,7 @@
     let gatherStart = 0;
     let lastHoldDraw = 0;
     let sceneReady = false;
-    let autoStarted = false;
+    let pendingStart = false;
     let stageVisible = false;
 
     const ASSEMBLE_DURATION = 1750;
@@ -107,11 +103,9 @@
         let sy;
 
         if (mode < 0.42) {
-          // Dust already drifting inside the stage.
           sx = rand(0, width);
           sy = rand(0, height);
         } else if (mode < 0.72) {
-          // Fly in from outside the frame.
           const side = (Math.random() * 4) | 0;
           const margin = rand(16, 90);
           if (side === 0) { sx = rand(0, width); sy = -margin; }
@@ -119,7 +113,6 @@
           else if (side === 2) { sx = rand(0, width); sy = height + margin; }
           else { sx = -margin; sy = rand(0, height); }
         } else {
-          // Fly in from the opposite half toward the logo.
           sx = point.x < width / 2 ? width * rand(0.62, 1.02) : width * rand(-0.02, 0.38);
           sy = point.y < height / 2 ? height * rand(0.62, 1.02) : height * rand(-0.02, 0.38);
         }
@@ -288,96 +281,118 @@
           stageVisible = entry.isIntersecting;
           if (!stageVisible) continue;
 
-          // Every fresh entry into the viewport naturally rebuilds the logo — no controls needed.
+          // Every fresh entry into the viewport rebuilds the logo automatically.
           if (sceneReady) playAssembly();
-          else autoStarted = true;
+          else pendingStart = true;
         }
       }, { threshold: 0.3 });
 
       stageObserver.observe(stage);
     } else {
       stageVisible = true;
-      autoStarted = true;
+      pendingStart = true;
     }
 
     setup().then((ready) => {
-      if (ready && autoStarted) playAssembly();
+      if (ready && pendingStart) playAssembly();
     });
   }
 
-  // ---------- ASCII terminal wave ----------
+  // ---------- ASCII wave background (hero) ----------
 
-  function initAsciiScene() {
-    if (!asciiArt) return;
+  function initHeroAscii() {
+    const canvas = document.getElementById('ascii-bg');
+    if (!canvas || typeof canvas.getContext !== 'function') return;
 
-    const LETTERS = [
-      ['#####', '#    ', '#    ', '#### ', '#    ', '#    ', '#    '],
-      [' ### ', '#   #', '#   #', '#   #', '#   #', '#   #', ' ### '],
-      ['#   #', '#   #', ' # # ', '  #  ', ' # # ', '#   #', '#   #'],
-      ['#   #', '#   #', ' # # ', '  #  ', '  #  ', '  #  ', '  #  '],
-      ['#   #', '##  #', '# # #', '#  ##', '#   #', '#   #', '#   #'],
-      ['#####', '#    ', '#    ', '#### ', '#    ', '#    ', '#####'],
-      ['#####', '  #  ', '  #  ', '  #  ', '  #  ', '  #  ', '  #  ']
-    ];
-    const MASK = Array.from({ length: 7 }, (_, row) => LETTERS.map((letter) => letter[row]).join(' '));
-    const COLS = MASK[0].length;
-    const WAVE = ' .:-=+*';
-    const SHADE = ['+', '*', '#', '%', '@'];
-    const FRAME_INTERVAL = 55; // ~18 fps
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    function waveLine(time, offset) {
-      let line = '';
-      for (let col = 0; col < COLS; col++) {
-        const envelope = Math.sin(((col + 0.5) / COLS) * Math.PI);
-        const ripple = 0.5 + 0.5 * Math.sin(col * 0.42 - time * 2.4 + offset);
-        const level = Math.min(0.999, envelope * (0.22 + 0.78 * ripple));
-        line += WAVE[Math.floor(level * WAVE.length)];
-      }
-      return line;
-    }
+    const RAMP = ' .:-=+*#';
+    const FRAME_INTERVAL = 66; // ~15 fps, light enough for phones
 
-    function buildFrame(time) {
-      const rows = [waveLine(time, 0), waveLine(time, 1.35)];
-
-      for (let row = 0; row < 7; row++) {
-        let line = '';
-        for (let col = 0; col < COLS; col++) {
-          if (MASK[row][col] !== '#') {
-            line += ' ';
-            continue;
-          }
-
-          const wave = 0.5 + 0.5 * Math.sin(col * 0.48 + row * 0.42 - time * 2.3);
-          const scan = Math.pow(0.5 + 0.5 * Math.cos(col * 0.34 - row * 0.62 - time * 1.7), 5);
-          const level = Math.min(0.999, 0.38 + wave * 0.34 + scan * 0.42);
-          line += SHADE[Math.floor(level * SHADE.length)];
-        }
-        rows.push(line);
-      }
-
-      rows.push(waveLine(time, 1.6), waveLine(time, 2.95));
-      return rows.join('\n');
-    }
-
+    let width = 0;
+    let height = 0;
+    let cols = 0;
+    let rows = 0;
+    let fontSize = 12;
+    let lineHeight = 19;
     let raf = 0;
     let visible = false;
+    let painted = false;
     let lastPaint = 0;
     let timeOrigin = 0;
-    let hasPainted = false;
+    let resizeTimer = 0;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      fontSize = width < 640 ? 10 : width < 1024 ? 11 : 12;
+      lineHeight = Math.round(fontSize * 1.55);
+      ctx.font = `500 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace`;
+      ctx.textBaseline = 'top';
+
+      const charWidth = Math.max(1, ctx.measureText('M').width || fontSize * 0.6);
+      cols = Math.ceil(width / charWidth) + 1;
+      rows = Math.ceil(height / lineHeight) + 1;
+    }
+
+    function buildLines(time) {
+      const lines = new Array(rows);
+
+      for (let row = 0; row < rows; row++) {
+        const v = rows > 1 ? row / (rows - 1) : 0;
+        let line = '';
+
+        for (let col = 0; col < cols; col++) {
+          const u = cols > 1 ? col / (cols - 1) : 0;
+          const w1 = Math.sin(u * 12.6 + v * 4.8 - time * 0.62);
+          const w2 = Math.sin(u * 21.5 - v * 6.6 + time * 0.46 + 1.2);
+          const w3 = Math.sin(v * 11.0 - time * 0.8 + u * 3.4);
+          const wave = w1 * 0.5 + w2 * 0.32 + w3 * 0.18;
+          const level = Math.max(0, wave);
+          const index = Math.min(RAMP.length - 1, Math.floor(level * RAMP.length));
+
+          line += index > 0 ? RAMP[index] : ' ';
+        }
+
+        lines[row] = line;
+      }
+
+      return lines;
+    }
+
+    function draw(time) {
+      if (!width || !height) return;
+
+      const lines = buildLines(time);
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+
+      for (let row = 0; row < rows; row++) {
+        ctx.fillText(lines[row], 0, row * lineHeight);
+      }
+    }
 
     function tick(now) {
       raf = 0;
       if (!visible) return;
 
-      if (!hasPainted) {
-        hasPainted = true;
+      if (!painted) {
+        painted = true;
         timeOrigin = now;
         lastPaint = now - FRAME_INTERVAL;
       }
 
       if (now - lastPaint >= FRAME_INTERVAL) {
         lastPaint = now;
-        asciiArt.textContent = buildFrame((now - timeOrigin) / 1000);
+        draw((now - timeOrigin) / 1000);
       }
 
       raf = requestAnimationFrame(tick);
@@ -387,16 +402,44 @@
       if (!raf && visible) raf = requestAnimationFrame(tick);
     }
 
+    try {
+      resize();
+    } catch (error) {
+      return;
+    }
+
+    draw(1.4);
+
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        try {
+          resize();
+        } catch (error) {
+          return;
+        }
+
+        if (reduceMotion) {
+          draw(1.4);
+        } else {
+          draw(painted ? (performance.now() - timeOrigin) / 1000 : 1.4);
+        }
+      }, 150);
+    }, { passive: true });
+
+    if (reduceMotion) return;
+
     if ('IntersectionObserver' in window) {
-      const asciiObserver = new IntersectionObserver((entries) => {
+      const observer = new IntersectionObserver((entries) => {
         for (const entry of entries) {
-          if (entry.target !== asciiArt) continue;
+          if (entry.target !== canvas) continue;
+
           visible = entry.isIntersecting;
           if (visible) startLoop();
         }
-      }, { threshold: 0.15 });
+      }, { threshold: 0.01 });
 
-      asciiObserver.observe(asciiArt);
+      observer.observe(canvas);
     } else {
       visible = true;
       startLoop();
@@ -404,5 +447,5 @@
   }
 
   initLogoScene();
-  initAsciiScene();
+  initHeroAscii();
 })();

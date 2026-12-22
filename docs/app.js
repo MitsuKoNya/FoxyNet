@@ -134,7 +134,8 @@
       'footer.releases': 'Релизы',
       'footer.top': 'Наверх',
       'footer.licenseAria': 'Открыть файл LICENSE на GitHub',
-      'footer.thirdPartyAria': 'Открыть файл THIRD_PARTY_NOTICES.md на GitHub'
+      'footer.thirdPartyAria': 'Открыть файл THIRD_PARTY_NOTICES.md на GitHub',
+      'footer.avatarAria': 'Открыть профиль MitsuKoNya на GitHub'
     },
 
     en: {
@@ -266,7 +267,8 @@
       'footer.releases': 'Releases',
       'footer.top': 'Back to top',
       'footer.licenseAria': 'Open the LICENSE file on GitHub',
-      'footer.thirdPartyAria': 'Open THIRD_PARTY_NOTICES.md on GitHub'
+      'footer.thirdPartyAria': 'Open THIRD_PARTY_NOTICES.md on GitHub',
+      'footer.avatarAria': 'Open the MitsuKoNya profile on GitHub'
     }
   };
 

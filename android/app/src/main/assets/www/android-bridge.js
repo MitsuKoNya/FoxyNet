@@ -17,7 +17,7 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   const DPI_STRATEGIES = [
-    { id: 'zapret-auto', name: 'Zapret Auto (multi-profile)', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=torst', '-T', '2', '-f', '1+s', '-d', '1+s', '-t', '6', '-n', 'www.google.com', '--auto=torst', '-T', '2', '-f', '-1', '-d', '1', '-t', '8', '--auto=torst', '-T', '2', '-r', '1+s', '-d', '1+s', '--auto=torst', '-T', '2', '-o', '1+s', '-s', '25+s', '-r', '1+s', '--auto=torst', '-T', '2', '-d', '1+s'] },
+    { id: 'zapret-auto', name: 'Zapret Auto (multi-profile)', args: ['-u', '3600', '-f', '1+s', '-d', '1+s', '-r', '1+s', '-t', '6', '--auto=torst', '-T', '1', '-o', '1+s', '-s', '25+s', '-r', '1+s', '--auto=torst', '-T', '1', '-f', '1+s', '-d', '1+s', '-t', '6', '-n', 'www.google.com', '--auto=torst', '-T', '1', '-f', '-1', '-d', '1', '-t', '8', '--auto=torst', '-T', '1', '-r', '1+s', '-d', '1+s', '--auto=torst', '-T', '1', '-d', '1+s'] },
     { id: 'fake-disorder-6', name: 'Fake + Disorder TTL 6', args: ['-f', '1+s', '-d', '1+s', '-t', '6'] },
     { id: 'fake-disorder', name: 'Fake + Disorder TTL 5', args: ['-f', '1+s', '-d', '1+s', '-t', '5'] },
     { id: 'fake-back-disorder-6', name: 'Fake End + Disorder 1 TTL 6', args: ['-f', '-1', '-d', '1', '-t', '6'] },

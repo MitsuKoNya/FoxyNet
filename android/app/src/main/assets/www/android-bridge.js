@@ -2,7 +2,7 @@
 /* FoxyNet Android — мост между веб-интерфейсом и нативным VPN-сервисом (libmihomo + ByeDPI). */
 (() => {
   document.body.classList.add('android');
-  const APP_VERSION = '2.1.1';
+  const APP_VERSION = '2.1.2';
   const GITHUB_REPO = 'MitsuKoNya/FoxyNet';
   const GITHUB_URL = 'https://github.com/' + GITHUB_REPO;
   const DPI_PORT = 1081;
@@ -17,21 +17,22 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   const DPI_STRATEGIES = [
-    { id: 'zapret-auto', name: 'Zapret Auto (multi-profile)', args: ['-u', '3600', '-f', '1+s', '-d', '1+s', '-r', '1+s', '-t', '6', '--auto=torst', '-T', '1', '-o', '1+s', '-s', '25+s', '-r', '1+s', '--auto=torst', '-T', '1', '-f', '1+s', '-d', '1+s', '-t', '6', '-n', 'www.google.com', '--auto=torst', '-T', '1', '-f', '-1', '-d', '1', '-t', '8', '--auto=torst', '-T', '1', '-r', '1+s', '-d', '1+s', '--auto=torst', '-T', '1', '-d', '1+s'] },
-    { id: 'fake-disorder-6', name: 'Fake + Disorder TTL 6', args: ['-f', '1+s', '-d', '1+s', '-t', '6'] },
-    { id: 'fake-disorder', name: 'Fake + Disorder TTL 5', args: ['-f', '1+s', '-d', '1+s', '-t', '5'] },
-    { id: 'fake-back-disorder-6', name: 'Fake End + Disorder 1 TTL 6', args: ['-f', '-1', '-d', '1', '-t', '6'] },
-    { id: 'fake-google', name: 'Fake Google SNI + Disorder', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '-n', 'www.google.com'] },
-    { id: 'tlsrec-disorder', name: 'TLS Record + Disorder', args: ['-r', '1+s', '-d', '1+s'] },
-    { id: 'fake-oob', name: 'Fake + OOB', args: ['-f', '1+s', '-o', '1+s', '-t', '6'] },
-    { id: 'disorder', name: 'Disorder 1', args: ['-d', '1+s'] },
-    { id: 'split', name: 'Split 1', args: ['-s', '1+s'] },
-    { id: 'split-disorder', name: 'Split + Disorder', args: ['-s', '1+s', '-d', '1+s'] },
-    { id: 'oob-split', name: 'OOB 1 + Split 1', args: ['-o', '1+s', '-s', '1+s'] },
-    { id: 'auto1', name: 'Auto: Fake+Disorder → FakeEnd', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=torst', '-T', '3', '-f', '-1', '-d', '1', '-t', '8'] },
-    { id: 'auto2', name: 'Auto: Fake+Disorder → TLS Record', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=torst', '-T', '3', '-r', '1+s', '-d', '1+s'] },
-    { id: 'auto4', name: 'Auto: Fake+Disorder → FakeEnd SSL', args: ['-f', '1+s', '-d', '1+s', '-t', '6', '--auto=ssl_err', '-f', '-1', '-d', '1', '-t', '8'] },
-    { id: 'auto6', name: 'Auto: Fake+Disorder+TLS → Split', args: ['-f', '1+s', '-d', '1+s', '-r', '1+s', '-t', '6', '--auto=torst', '-T', '3', '-s', '1+s', '-d', '3+s'] },
+    { id: "zapret-auto", name: "Zapret Auto (multi-profile)", args: ["-o1", "-a1", "-At,r,s,c", "-d1", "-s1+s", "-r1+s", "-a1", "-At,r,s,c", "-f-1", "-t5", "-n", "google.com", "-Qr", "-a1", "-At,r,s,c", "-s1", "-d3+s", "-s6+s", "-d9+s", "-s12+s", "-d15+s", "-s20+s", "-a1", "-T", "1"] },
+    { id: "youtube-media", name: "YouTube Video (googlevideo)", args: ["-H", ":googlevideo.com", "-o1", "-a1", "-At,r,s,c", "-T", "1", "-H", ":googlevideo.com", "-d1", "-s1+s", "-r1+s", "-a1", "-At,r,s,c", "-H", ":googlevideo.com", "-f-1", "-t5", "-n", "google.com", "-Qr", "-a1", "-At,r,s,c", "-H", ":googlevideo.com", "-s1", "-d3+s", "-s6+s", "-d9+s", "-s12+s", "-d15+s", "-s20+s", "-a1", "-An", "-f", "1+s", "-d", "1+s", "-r", "1+s", "-t", "6"] },
+    { id: "fake-disorder-6", name: "Fake + Disorder TTL 6", args: ["-f", "1+s", "-d", "1+s", "-t", "6"] },
+    { id: "fake-disorder", name: "Fake + Disorder TTL 5", args: ["-f", "1+s", "-d", "1+s", "-t", "5"] },
+    { id: "fake-back-disorder-6", name: "Fake End + Disorder 1 TTL 6", args: ["-f", "-1", "-d", "1", "-t", "6"] },
+    { id: "fake-google", name: "Fake Google SNI + Disorder", args: ["-f", "1+s", "-d", "1+s", "-t", "6", "-n", "www.google.com"] },
+    { id: "tlsrec-disorder", name: "TLS Record + Disorder", args: ["-r", "1+s", "-d", "1+s"] },
+    { id: "fake-oob", name: "Fake + OOB", args: ["-f", "1+s", "-o", "1+s", "-t", "6"] },
+    { id: "disorder", name: "Disorder 1", args: ["-d", "1+s"] },
+    { id: "split", name: "Split 1", args: ["-s", "1+s"] },
+    { id: "split-disorder", name: "Split + Disorder", args: ["-s", "1+s", "-d", "1+s"] },
+    { id: "oob-split", name: "OOB 1 + Split 1", args: ["-o", "1+s", "-s", "1+s"] },
+    { id: "auto1", name: "Auto: Fake+Disorder \u2192 FakeEnd", args: ["-f", "1+s", "-d", "1+s", "-t", "6", "--auto=torst", "-T", "3", "-f", "-1", "-d", "1", "-t", "8"] },
+    { id: "auto2", name: "Auto: Fake+Disorder \u2192 TLS Record", args: ["-f", "1+s", "-d", "1+s", "-t", "6", "--auto=torst", "-T", "3", "-r", "1+s", "-d", "1+s"] },
+    { id: "auto4", name: "Auto: Fake+Disorder \u2192 FakeEnd SSL", args: ["-f", "1+s", "-d", "1+s", "-t", "6", "--auto=ssl_err", "-f", "-1", "-d", "1", "-t", "8"] },
+    { id: "auto6", name: "Auto: Fake+Disorder+TLS \u2192 Split", args: ["-f", "1+s", "-d", "1+s", "-r", "1+s", "-t", "6", "--auto=torst", "-T", "3", "-s", "1+s", "-d", "3+s"] },
   ];
 
   const DEFAULTS = {
@@ -39,7 +40,7 @@
     routes: { mode: 'noru', sites: [], apps: [] },
     dpi: { strategy: 'zapret-auto', game: 'off', ipset: 'none', youtubeWs: true },
     split: { mode: 'off', apps: [] },
-    app: { lang: 'ru', restoreMode: false, strict: false, autoUpdate: false, updatesViaVpn: 'ask', autoPing: 0 },
+    app: { lang: 'auto', restoreMode: false, strict: false, autoUpdate: false, updatesViaVpn: 'ask', autoPing: 0 },
     tg: { enabled: false, port: 1443, secret: '' },
     share: { lan: false, port: 7891, password: '', wifi: false, wifiPassword: '' },
     welcomed: true,
@@ -280,7 +281,12 @@
   }
 
   const API = {
-    get lang() { return settings.app.lang === 'en' ? 'en' : 'ru'; },
+    get lang() {
+      const l = settings.app.lang;
+      if (l === 'en') return 'en';
+      if (l === 'ru') return 'ru';
+      try { return /^ru\b/i.test(navigator.language || '') ? 'ru' : 'en'; } catch { return 'ru'; }
+    },
     platform: 'android',
     state: async () => {
       ensureActive(); syncEngine(false);
@@ -291,7 +297,7 @@
         apps: installedApps(),
         lists: { general: 1905, google: 0, ipset: 0 }, geo: null,
         isAdmin: true, autostart: false,
-        components: { mihomo: { version: 'v1.19.35' }, zapret: { version: 'ByeDPI 1.2.0' }, tgws: { version: '—' } },
+        components: { mihomo: { version: 'v1.19.35' }, zapret: { version: 'ByeDPI 17.3' }, tgws: { version: '—' } },
         version: APP_VERSION,
         tg: { status: 'off', error: null, port: 1443, enabled: false },
         platform: 'android',
@@ -441,6 +447,7 @@
           if (['auto', 'ru', 'en'].includes(a.lang)) settings.app.lang = a.lang;
         }
         saveSettings();
+        try { if (Native.setLang) Native.setLang(API.lang); } catch {}
         return { ok: true, settings: clone(settings) };
       } catch (e) { return { ok: false, error: e && e.message ? e.message : String(e) }; }
     },
@@ -507,7 +514,7 @@
         const r = await checkAppUpdate(true);
         results.app = { name: 'app', ...r };
       } catch (e) { results.app = { name: 'app', status: 'failed', error: e.message }; }
-      return { ok: true, results, components: { mihomo: { version: 'v1.19.35' }, zapret: { version: 'ByeDPI 1.2.0' }, tgws: { version: '—' } } };
+      return { ok: true, results, components: { mihomo: { version: 'v1.19.35' }, zapret: { version: 'ByeDPI 17.3' }, tgws: { version: '—' } } };
     },
     answerUpdateVpn: async () => {},
     tgSet: async () => ({ ok: false, error: 'Telegram-прокси доступен только на Windows' }),
@@ -550,18 +557,19 @@
   async function checkAppUpdate(showMessages) {
     const u = await getLatestUpdate();
     if (!u) return { status: 'current', version: APP_VERSION };
-    if (showMessages) { try { Native.toast('Скачиваю обновление FoxyNet ' + u.version + '…'); } catch {} }
+    if (showMessages) { try { Native.toast(t('Скачиваю обновление FoxyNet {0}…', u.version)); } catch {} }
     const file = await downloadUpdateAsync(u.url, u.name);
-    if (showMessages) { try { Native.toast('Запускаю установку FoxyNet ' + u.version + '…'); } catch {} }
+    if (showMessages) { try { Native.toast(t('Запускаю установку FoxyNet {0}…', u.version)); } catch {} }
     Native.installApk(file);
     return { status: 'updated', version: u.version };
   }
   window.foxynet = API;
+  try { if (Native.setLang) Native.setLang(API.lang); } catch {}
 
   // Подпись страницы DPI под Android
   try {
     const sub = document.querySelector('#p-dpi .sub');
-    if (sub) sub.textContent = settings.app.lang === 'en'
+    if (sub) sub.textContent = API.lang === 'en'
       ? 'ByeDPI strategies · local DPI bypass without VPN, traffic goes directly'
       : 'Стратегии ByeDPI · локальный обход DPI без VPN, трафик идёт напрямую';
   } catch {}

@@ -1,11 +1,11 @@
 {
   "name": "foxynet",
   "productName": "FoxyNet",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "VPN-клиент для Windows, macOS, Android и Android TV",
   "main": "main.js",
   "author": "MitsuKoNya",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "private": true,
   "scripts": {
     "start": "electron .",

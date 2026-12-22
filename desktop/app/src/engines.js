@@ -19,8 +19,9 @@ const admin = require('./admin');
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 class Engines extends EventEmitter {
-  constructor({ enginesDir, dataDir, components, tpwsExe = null }) {
+  constructor({ enginesDir, dataDir, components, tpwsExe = null, getLang = null }) {
     super();
+    this.getLang = typeof getLang === 'function' ? getLang : () => 'ru';
     this.tpwsExe = tpwsExe || path.join(enginesDir, 'tpws', 'tpws');
     this.enginesDir = enginesDir;            // engines/ (в программе)
     this.dataDir = dataDir;                  // папка данных пользователя
@@ -85,7 +86,8 @@ class Engines extends EventEmitter {
     this._log('info', 'Нужны права администратора для VPN — macOS спросит пароль');
     const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
     const sh = `rm -f ${q(out)} && cp ${q(src)} ${q(out)} && xattr -c ${q(out)}; chown root:admin ${q(out)} && chmod 4755 ${q(out)}`;
-    const as = `do shell script ${JSON.stringify(sh)} with administrator privileges with prompt ${JSON.stringify('FoxyNet: разрешить запуск VPN-движка')}`;
+    const prompt = this.getLang() === 'en' ? 'FoxyNet: allow launching the VPN engine' : 'FoxyNet: разрешить запуск VPN-движка';
+    const as = `do shell script ${JSON.stringify(sh)} with administrator privileges with prompt ${JSON.stringify(prompt)}`;
     const r = spawnSync('osascript', ['-e', as], { encoding: 'utf8' });
     if (r.status !== 0) throw new Error(/-128|cancel/i.test(r.stderr || '') ? 'Нужны права администратора' : 'Не удалось выдать права VPN-движку: ' + (r.stderr || '').trim());
     fs.writeFileSync(stamp, want);

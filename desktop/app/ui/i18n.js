@@ -110,7 +110,7 @@ const EN = {
   'Ссылка скопирована — отправьте её себе в Telegram и нажмите': 'Link copied — send it to yourself in Telegram and tap it',
   // журнал, настройки, обновления
   'События службы FoxyNet': 'FoxyNet service events', 'Поведение приложения': 'App behavior', 'Поведение FoxyNet и обновления': 'FoxyNet behavior and updates', 'Приложение': 'App',
-  'Язык': 'Language', 'Language': 'Язык', 'Как в системе': 'System default',
+  'Язык': 'Language', 'Язык интерфейса': 'Interface language', 'Language': 'Язык', 'Как в системе': 'System default',
   'Запускать с Windows': 'Start with Windows', 'Открывать при входе в систему': 'Open at login', 'В строке меню, без окна': 'In the menu bar, no window',
   'Выбрать приложение': 'Choose app', 'Добавьте программу кнопкой «Выбрать приложение»': 'Add a program with “Choose app”',
   'Нужны права администратора для VPN — macOS спросит пароль': 'VPN needs administrator rights — macOS will ask for your password',
@@ -195,6 +195,48 @@ const EN = {
   'Формат не поддерживается': 'Format not supported', 'В ссылке нет адреса сервера': 'The link has no server address',
   'Не удалось прочитать подписку: неизвестный формат': 'Could not read the subscription: unknown format',
   'встроенную': 'the built-in one',
+  'Передача данных': 'Traffic',
+  'Доступно обновление': 'Update available',
+  'Включён': 'On',
+  '0 Б': '0 B',
+  'Русский': 'Russian',
+  'Обход DPI может работать медленно или не работать вовсе — это зависит от провайдера и выбранной стратегии.': 'DPI bypass may work slowly or not work at all — it depends on your ISP and the selected strategy.',
+  'Ошибка VPN': 'VPN error',
+  'Таймаут загрузки': 'Download timed out',
+  'Таймаут загрузки обновления': 'Update download timed out',
+  'Обход DPI не запустился': 'DPI bypass did not start',
+  'VPN не запустился': 'VPN did not start',
+  'Обход DPI не запустился вовремя': 'DPI bypass did not start in time',
+  'VPN не запустился вовремя': 'VPN did not start in time',
+  'Список IP не используется на Android': 'The IP list is not used on Android',
+  'Списки сайтов встроены в приложение Android': 'Site lists are built into the Android app',
+  'Telegram-прокси доступен только на Windows': 'Telegram proxy is available on Windows only',
+  'Раздача доступна только на Windows и macOS': 'Sharing is available on Windows and macOS only',
+  'Точка доступа доступна только на Windows': 'Hotspot is available on Windows only',
+  'В релизе не указана версия': 'The release has no version specified',
+  'Не найден профиль VPN': 'VPN profile not found',
+  'Несовместимое ядро mihomo': 'Incompatible mihomo core',
+  'Ядро VPN не ответило': 'VPN core did not respond',
+  'VPN разрешение не выдано': 'VPN permission was not granted',
+  'ByeDPI не запустился': 'ByeDPI did not start',
+  'файл обновления скачался не полностью': 'the update file was not fully downloaded',
+  'контрольная сумма обновления не совпала': 'update checksum mismatch',
+  'Автообновление не поддерживается на этой системе': 'Auto-update is not supported on this system',
+  'в образе нет приложения': 'the disk image has no app',
+  'не удалось скопировать приложение': 'could not copy the app',
+  'Движок VPN не запустился': 'VPN engine did not start',
+  'неверные параметры': 'invalid parameters',
+  'TG WS Proxy не запустился': 'TG WS Proxy did not start',
+  'Не найдены стратегии DPI': 'DPI strategies not found',
+  'Автообновление недоступно': 'Auto-update is unavailable',
+  'Установка обновления доступна только в собранной версии': 'Update installation is only available in the packaged app',
+  'Устанавливаю обновление FoxyNet и перезапускаю…': 'Installing FoxyNet update and restarting…',
+  'Загружаю списки сайтов РФ через VPN…': 'Downloading Russian site lists via VPN…',
+  'Скачиваю обновление FoxyNet {0}…': 'Downloading FoxyNet {0} update…',
+  'Запускаю установку FoxyNet {0}…': 'Installing FoxyNet {0} update…',
+  'Мой сервер': 'My server',
+  'неизвестная ошибка': 'unknown error',
+  'Максим · LAPTOP-7Q': 'Maxim · LAPTOP-7Q',
 };
 
 // Сообщения вида «Префикс: подробности» — переводим префикс и подробности отдельно
@@ -208,6 +250,10 @@ const EN_PREFIX = [
   ['TG WS Proxy остановился (код ', 'TG WS Proxy stopped (code '], ['TG WS Proxy не открыл порт ', 'TG WS Proxy did not open port '],
   ['Wi-Fi: ', 'Wi-Fi: '],
   ['Обход DPI: стратегия ', 'DPI bypass: strategy '], ['tpws остановился: ', 'tpws stopped: '], ['tpws не запустился: ', 'tpws did not start: '],
+  ['В релизе нет APK для ', 'The release has no APK for '],
+  ['не удалось открыть образ: ', 'Could not mount the disk image: '],
+  ['Скачиваю списки через VPN: ', 'Downloading lists via VPN: '],
+  ['Списки через VPN не скачались: ', 'Could not download lists via VPN: '],
 ];
 const EN_RE = [
   [/^Точка доступа: раздаю интернет с «(.*)»(.*)$/, (m) => `Hotspot: sharing internet from “${m[1]}”${m[2]}`],
@@ -222,6 +268,9 @@ const EN_RE = [
   [/^Автоподбор: (.*) — работает$/, (m) => `Auto-pick: ${m[1]} — works`],
   [/^Автоподбор: (.*) — не подходит$/, (m) => `Auto-pick: ${m[1]} — not suitable`],
   [/^Автоподбор: (.*)$/, (m) => `Auto-pick: ${tm(m[1])}`],
+  [/^код (\S+)$/, (m) => `code ${m[1]}`],
+  [/^(\S+) завершился сразу после запуска$/, (m) => `${m[1]} exited right after launch`],
+  [/^Обновление FoxyNet (\S+) скачано$/, (m) => `FoxyNet update ${m[1]} downloaded`],
 ];
 Object.assign(EN, { 'Обход DPI (zapret, flowseal)': 'DPI bypass (zapret, flowseal)', 'Telegram-прокси (tg-ws-proxy)': 'Telegram proxy (tg-ws-proxy)' });
 
@@ -246,7 +295,7 @@ function translateDom(root = document.body) {
     const raw = n.nodeValue, k = raw.trim();
     if (k && EN[k] != null) n.nodeValue = raw.replace(k, EN[k]);
   }
-  root.querySelectorAll('[placeholder],[title]').forEach(el => {
-    for (const a of ['placeholder', 'title']) { const v = el.getAttribute(a); if (v && EN[v] != null) el.setAttribute(a, EN[v]); }
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+    for (const a of ['placeholder', 'title', 'aria-label']) { const v = el.getAttribute(a); if (v && EN[v] != null) el.setAttribute(a, EN[v]); }
   });
 }

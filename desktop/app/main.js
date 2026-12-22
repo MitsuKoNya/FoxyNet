@@ -781,7 +781,7 @@ app.whenReady().then(() => {
   const macDev = MAC && !app.isPackaged ? path.join(__dirname, '..', '.cache', 'mac', 'dev-engines') : null;
   components = new Components({ dataDir: ud, enginesDir, bundled: macDev ? { tgws: path.join(macDev, 'tgws') } : {} });
   components.on('log', (l) => send('engine-log', l));
-  engines = new Engines({ enginesDir, dataDir: ud, components, tpwsExe: path.join(macDev || enginesDir, 'tpws', 'tpws') });
+  engines = new Engines({ enginesDir, dataDir: ud, components, tpwsExe: path.join(macDev || enginesDir, 'tpws', 'tpws'), getLang: uiLang });
   engines.on('state', (s) => { send('engine-state', s); updateTray(); if (lan && (s.status === 'on' || s.status === 'off' || s.status === 'error')) syncLanSharing(); });
   engines.on('log', (l) => send('engine-log', l));
   // macOS: у tpws свои стратегии — вместо стратегии winws из настроек берём первую

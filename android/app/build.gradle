@@ -10,8 +10,9 @@ android {
         applicationId 'ru.foxynet.app'
         minSdk 21
         targetSdk 34
-        versionCode 20101
-        versionName '2.1.1'
+        versionCode 20102
+        versionName '2.1.2'
+        manifestPlaceholders = [screenOrientation: 'portrait']
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
 
@@ -20,11 +21,13 @@ android {
         phone {
             dimension 'device'
             applicationIdSuffix ''
+            manifestPlaceholders = [screenOrientation: 'portrait']
             resValue 'string', 'app_name', 'FoxyNet'
         }
         tv {
             dimension 'device'
             applicationIdSuffix '.tv'
+            manifestPlaceholders = [screenOrientation: 'landscape']
             resValue 'string', 'app_name', 'FoxyNet TV'
         }
     }

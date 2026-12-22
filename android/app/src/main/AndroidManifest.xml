@@ -33,7 +33,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density"
-            android:screenOrientation="unspecified"
+            android:screenOrientation="${screenOrientation}"
             android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

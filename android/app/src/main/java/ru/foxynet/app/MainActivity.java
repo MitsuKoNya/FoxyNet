@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        L10n.init(this);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIF);
         }
@@ -70,7 +71,7 @@ public class MainActivity extends Activity {
                     Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
                     i.setType("*/*");
-                    startActivityForResult(Intent.createChooser(i, "Выберите файл"), REQ_FILE);
+                    startActivityForResult(Intent.createChooser(i, L10n.t("Выберите файл", "Choose a file")), REQ_FILE);
                     return true;
                 } catch (Throwable t) { fileCallback = null; return false; }
             }
@@ -88,14 +89,14 @@ public class MainActivity extends Activity {
             try {
                 if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
                     pendingApk = path;
-                    Toast.makeText(this, "Разрешите установку обновлений из FoxyNet и вернитесь", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, L10n.t("Разрешите установку обновлений из FoxyNet и вернитесь", "Allow installing updates from FoxyNet and come back"), Toast.LENGTH_LONG).show();
                     Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(i);
                     return;
                 }
                 installApkNow(path);
-            } catch (Throwable t) { Toast.makeText(this, "Не удалось запустить установку: " + t.getMessage(), Toast.LENGTH_LONG).show(); }
+            } catch (Throwable t) { Toast.makeText(this, L10n.t("Не удалось запустить установку: ", "Could not start installation: ") + t.getMessage(), Toast.LENGTH_LONG).show(); }
         });
     }
 
@@ -107,7 +108,7 @@ public class MainActivity extends Activity {
             i.setDataAndType(uri, "application/vnd.android.package-archive");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-        } catch (Throwable t) { Toast.makeText(this, "Не удалось запустить установку: " + t.getMessage(), Toast.LENGTH_LONG).show(); }
+        } catch (Throwable t) { Toast.makeText(this, L10n.t("Не удалось запустить установку: ", "Could not start installation: ") + t.getMessage(), Toast.LENGTH_LONG).show(); }
     }
 
     @Override
@@ -188,7 +189,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_VPN) {
             if (resultCode == RESULT_OK) startVpnServiceNow();
-            else FoxyVpnService.setError("VPN permission denied");
+            else FoxyVpnService.setError(L10n.t("VPN разрешение не выдано", "VPN permission denied"));
         } else if (requestCode == REQ_FILE) {
             if (fileCallback != null) {
                 Uri[] res = (resultCode == RESULT_OK && data != null && data.getData() != null) ? new Uri[]{data.getData()} : null;

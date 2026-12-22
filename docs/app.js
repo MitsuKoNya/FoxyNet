@@ -273,12 +273,12 @@
   };
 
   const RELEASE_API_URL = 'https://api.github.com/repos/MitsuKoNya/FoxyNet/releases/latest';
-  const FALLBACK_VERSION = '2.1.1';
+  const FALLBACK_VERSION = '2.1.2';
   const FALLBACK_DOWNLOADS = {
-    windows: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-Setup-2.1.1.exe',
-    macos: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.1-arm64-mac.zip',
-    android: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.1-phone.apk',
-    androidtv: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.1-tv.apk'
+    windows: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-Setup-2.1.2.exe',
+    macos: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.2-arm64-mac.zip',
+    android: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.2-phone.apk',
+    androidtv: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.2-tv.apk'
   };
   const DOWNLOAD_PATTERNS = {
     windows: [/^FoxyNet-Setup-.*\.exe$/i],
@@ -507,7 +507,7 @@
     }
   });
 
-  // Pull the latest release once on page load. On any failure the static 2.1.1 fallback stays active.
+  // Pull the latest release once on page load. On any failure the static 2.1.2 fallback stays active.
   async function loadLatestRelease() {
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     const timeoutId = controller ? window.setTimeout(() => controller.abort(), 8000) : null;

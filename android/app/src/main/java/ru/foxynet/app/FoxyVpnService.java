@@ -45,7 +45,7 @@ public class FoxyVpnService extends VpnService {
     private volatile Thread dpiThread = null;
 
     static void setError(String msg) {
-        error = msg == null ? "unknown error" : msg;
+        error = msg == null ? L10n.t("неизвестная ошибка", "unknown error") : msg;
         state = "error";
         since = 0;
     }
@@ -59,6 +59,7 @@ public class FoxyVpnService extends VpnService {
     @Override
     public void onCreate() {
         super.onCreate();
+        L10n.init(this);
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm != null) {
@@ -100,7 +101,7 @@ public class FoxyVpnService extends VpnService {
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(this, "foxynet_vpn");
         else b = new Notification.Builder(this);
-        String text = "dpi".equals(mode) ? "Обход DPI включён" : "VPN подключён";
+        String text = "dpi".equals(mode) ? L10n.t("Обход DPI включён", "DPI bypass on") : L10n.t("VPN подключён", "VPN connected");
         b.setContentTitle("FoxyNet").setContentText(text).setSmallIcon(R.drawable.ic_stat_foxynet).setContentIntent(pi).setOngoing(true).setOnlyAlertOnce(true);
         Intent stop = new Intent(this, FoxyVpnService.class);
         stop.setAction("STOP");
@@ -108,8 +109,8 @@ public class FoxyVpnService extends VpnService {
         Intent restart = new Intent(this, FoxyVpnService.class);
         restart.setAction("RESTART");
         PendingIntent restartPi = PendingIntent.getService(this, 12, restart, piFlags);
-        b.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, "Остановить", stopPi).build());
-        b.addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_rotate, "Перезагрузить", restartPi).build());
+        b.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, L10n.t("Остановить", "Stop"), stopPi).build());
+        b.addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_rotate, L10n.t("Перезагрузить", "Restart"), restartPi).build());
         return b.build();
     }
 
@@ -121,9 +122,9 @@ public class FoxyVpnService extends VpnService {
             if ("dpi".equals(m)) startByeDpi();
             if (stopping) { stopResources(); return; }
             File cfg = new File(getFilesDir(), "config.yaml");
-            if (!cfg.exists() || cfg.length() == 0) throw new RuntimeException("Не найден профиль VPN");
+            if (!cfg.exists() || cfg.length() == 0) throw new RuntimeException(L10n.t("Не найден профиль VPN", "VPN profile not found"));
             Clash.INSTANCE.load(getApplicationInfo().nativeLibraryDir);
-            if (Clash.INSTANCE.bridgeABI() != Clash.EXPECTED_BRIDGE_ABI) throw new RuntimeException("Несовместимое ядро mihomo");
+            if (Clash.INSTANCE.bridgeABI() != Clash.EXPECTED_BRIDGE_ABI) throw new RuntimeException(L10n.t("Несовместимое ядро mihomo", "Incompatible mihomo core"));
             if (Clash.INSTANCE.isLoaded()) { try { Clash.INSTANCE.stopTun(); } catch (Throwable ignored) {} }
             String init = "{\"home-dir\":" + quote(getFilesDir().getAbsolutePath()) + ",\"version\":" + Build.VERSION.SDK_INT + ",\"memory-limit-mb\":0}";
             final CountDownLatch latch = new CountDownLatch(1);
@@ -131,7 +132,7 @@ public class FoxyVpnService extends VpnService {
             Clash.INSTANCE.quickSetup(init, "{\"selected-map\": {}}", new InvokeInterface() {
                 @Override public void onResult(String r) { result[0] = r; latch.countDown(); }
             });
-            if (!latch.await(20, TimeUnit.SECONDS)) throw new RuntimeException("Ядро VPN не ответило");
+            if (!latch.await(20, TimeUnit.SECONDS)) throw new RuntimeException(L10n.t("Ядро VPN не ответило", "VPN core did not respond"));
             if (result[0] != null && !result[0].isEmpty()) throw new RuntimeException(result[0]);
             if (stopping) { stopResources(); return; }
             VpnService.Builder b = new VpnService.Builder();
@@ -144,7 +145,7 @@ public class FoxyVpnService extends VpnService {
             if ("vpn".equals(m)) applySplit(b);
             else { try { b.addDisallowedApplication(getPackageName()); } catch (Throwable ignored) {} }
             ParcelFileDescriptor pfd = b.establish();
-            if (pfd == null) throw new RuntimeException("VPN разрешение не выдано");
+            if (pfd == null) throw new RuntimeException(L10n.t("VPN разрешение не выдано", "VPN permission was not granted"));
             int fd = pfd.detachFd();
             Function1<Integer, Unit> protectFn = new Function1<Integer, Unit>() {
                 @Override public Unit invoke(Integer socketFd) {
@@ -277,7 +278,7 @@ public class FoxyVpnService extends VpnService {
                 try { Thread.sleep(60); } catch (InterruptedException ie) { break; }
             }
         }
-        if (!ok) throw new RuntimeException("ByeDPI не запустился");
+        if (!ok) throw new RuntimeException(L10n.t("ByeDPI не запустился", "ByeDPI did not start"));
     }
 
     private void stopResources() {

@@ -23,7 +23,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import io.github.dovecoteescapee.byedpi.core.ByeDpiProxy;
+import io.github.romanvht.byedpi.core.ByeDpiProxy;
 import io.github.oviron.libmihomo.Clash;
 import io.github.oviron.libmihomo.InvokeInterface;
 import kotlin.Unit;
@@ -42,7 +42,6 @@ public class FoxyVpnService extends VpnService {
     private volatile boolean stopping = false;
     private volatile boolean tunnelActive = false;
     private volatile ByeDpiProxy dpiProxy = null;
-    private volatile int dpiFd = -1;
     private volatile Thread dpiThread = null;
 
     static void setError(String msg) {
@@ -246,19 +245,24 @@ public class FoxyVpnService extends VpnService {
         return def;
     }
 
+    private static String[] prependCiadpi(String[] args) {
+        String[] out = new String[args.length + 1];
+        out[0] = "ciadpi";
+        System.arraycopy(args, 0, out, 1, args.length);
+        return out;
+    }
+
     private void startByeDpi() throws Exception {
         String[] args = pendingDpiArgs;
         if (args == null || args.length == 0) {
             args = new String[]{"ciadpi", "-i", "127.0.0.1", "-p", "1081", "-d", "1+s", "-t", "5"};
         }
         final int port = argPort(args, 1081);
+        final String[] runArgs = args.length > 0 && "ciadpi".equals(args[0]) ? args : prependCiadpi(args);
         final ByeDpiProxy proxy = new ByeDpiProxy();
-        final int fd = proxy.jniCreateSocketWithCommandLine(args);
-        if (fd < 0) throw new RuntimeException("ByeDPI не смог открыть порт " + port);
         dpiProxy = proxy;
-        dpiFd = fd;
         Thread th = new Thread(() -> {
-            try { proxy.jniStartProxy(fd); } catch (Throwable ignored) {}
+            try { proxy.jniStartProxy(runArgs); } catch (Throwable ignored) {}
         }, "foxynet-byedpi");
         th.start();
         dpiThread = th;
@@ -279,12 +283,10 @@ public class FoxyVpnService extends VpnService {
     private void stopResources() {
         tunnelActive = false;
         try { if (Clash.INSTANCE.isLoaded()) Clash.INSTANCE.stopTun(); } catch (Throwable ignored) {}
-        int fd = dpiFd;
         ByeDpiProxy proxy = dpiProxy;
-        dpiFd = -1;
         dpiProxy = null;
-        if (proxy != null && fd >= 0) {
-            try { proxy.jniStopProxy(fd); } catch (Throwable ignored) {}
+        if (proxy != null) {
+            try { proxy.jniStopProxy(); } catch (Throwable ignored) {}
         }
         Thread th = dpiThread;
         dpiThread = null;

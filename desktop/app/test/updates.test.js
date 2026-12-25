@@ -3,7 +3,7 @@
 // Автообновление компонентов, вопрос «через VPN?», откат и Telegram-прокси.
 const test = require('node:test');
 // поддельные .exe и файлы релизов для Windows — на macOS эти проверки не запускаются
-const WIN_ONLY = process.platform === 'darwin' && 'проверка поведения под Windows';
+const WIN_ONLY = process.platform !== 'win32' && 'проверка поведения под Windows';
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
@@ -138,8 +138,8 @@ test('Telegram-прокси: портативные настройки, запу
   const src = path.join(root, 'src');
   fs.mkdirSync(src);
   // подставной TgWsProxy: читает свой config.json и слушает порт (на macOS — внутри «TG WS Proxy.app»)
-  const MAC = process.platform === 'darwin';
-  const rel = MAC ? path.join('TG WS Proxy.app', 'Contents', 'MacOS', 'TgWsProxy') : 'TgWsProxy.exe';
+  const MAC = process.platform === 'darwin', LINUX = process.platform === 'linux';
+  const rel = MAC ? path.join('TG WS Proxy.app', 'Contents', 'MacOS', 'TgWsProxy') : LINUX ? 'TgWsProxy' : 'TgWsProxy.exe';
   fs.mkdirSync(path.dirname(path.join(src, rel)), { recursive: true });
   const D = path.join(root, 'tgws', path.dirname(rel), 'TgWsProxy_data');
   fs.writeFileSync(path.join(src, rel), '#!' + process.execPath + `

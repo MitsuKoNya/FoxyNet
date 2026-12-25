@@ -1,6 +1,6 @@
 'use strict';
 
-// Управление движками: mihomo (VPN) и winws/winws2 (обход DPI; на macOS — tpws + mihomo). Одновременно работает только один.
+// Управление движками: mihomo (VPN) и winws/winws2 (обход DPI; на macOS/Linux — tpws + mihomo). Одновременно работает только один.
 
 const fs = require('fs');
 const path = require('path');
@@ -15,6 +15,10 @@ const tpws = require('./tpws');
 const { UdpRelay } = require('./udprelay');
 const geodata = require('./geodata');
 const admin = require('./admin');
+
+const MAC = process.platform === 'darwin';
+const LINUX = process.platform === 'linux';
+const UNIX = MAC || LINUX;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -45,7 +49,8 @@ class Engines extends EventEmitter {
 
   // mihomo.exe: обновлённый, готовый или распаковка встроенного mihomo.zip при первом запуске
   async mihomoExe() {
-    if (process.platform === 'darwin') return this.mihomoMac();
+    if (MAC) return this.mihomoMac();
+    if (LINUX) { await this.ensureUnixBins(['mihomo']); return path.join(this.dataDir, 'bin', 'mihomo'); }
     const dir = this.components ? this.components.dir('mihomo') : path.join(this.enginesDir, 'mihomo');
     const ready = path.join(dir, 'mihomo.exe');
     if (fs.existsSync(ready)) return ready;
@@ -67,6 +72,57 @@ class Engines extends EventEmitter {
     fs.renameSync(path.join(tmp, exe), out);
     fs.rmSync(tmp, { recursive: true, force: true });
     return out;
+  }
+
+  // Linux: mihomo и tpws запускаются через setuid root — права нужны TUN и SO_BINDTODEVICE.
+  // Один запрос пароля pkexec на все недостающие бинарники; метка .src — чтобы не повторять.
+  _unixBinSpec(name) {
+    if (name === 'mihomo') {
+      const dir = this.components ? this.components.dir('mihomo') : path.join(this.enginesDir, 'mihomo');
+      return { name, src: path.join(dir, 'mihomo'), out: path.join(this.dataDir, 'bin', 'mihomo') };
+    }
+    if (name === 'tpws') return { name, src: this.tpwsExe, out: path.join(this.dataDir, 'bin', 'tpws') };
+    return null;
+  }
+  _binWant(spec) {
+    try { const st = fs.statSync(spec.src); return spec.src + '|' + st.size + '|' + st.mtimeMs; } catch { return null; }
+  }
+  _rootBinOk(spec) {
+    try {
+      const st = fs.statSync(spec.out);
+      return st.uid === 0 && (st.mode & 0o4000) !== 0 && fs.readFileSync(spec.out + '.src', 'utf8') === this._binWant(spec);
+    } catch { return false; }
+  }
+  async ensureUnixBins(names) {
+    if (!LINUX) return;
+    const specs = [...new Set(names)].map(n => this._unixBinSpec(n)).filter(Boolean);
+    const todo = specs.filter(sp => fs.existsSync(sp.src) && !this._rootBinOk(sp));
+    if (!todo.length) {
+      for (const sp of specs) {
+        if (!fs.existsSync(sp.src)) throw new Error(sp.name === 'tpws' ? 'Не найден tpws (engines/tpws)' : 'Не найден движок VPN (engines/mihomo)');
+      }
+      return;
+    }
+    for (const sp of todo) if (!fs.existsSync(sp.src)) throw new Error(sp.name === 'tpws' ? 'Не найден tpws (engines/tpws)' : 'Не найден движок VPN (engines/mihomo)');
+    fs.mkdirSync(path.join(this.dataDir, 'bin'), { recursive: true });
+    this._log('info', 'Нужны права администратора для VPN — Ubuntu запросит пароль');
+    const q = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
+    if (typeof process.getuid === 'function' && process.getuid() === 0) {
+      for (const sp of todo) {
+        const r = spawnSync('/usr/bin/install', ['-o', 'root', '-g', 'root', '-m', '4755', '--', sp.src, sp.out], { encoding: 'utf8' });
+        if (r.status !== 0) throw new Error('Не удалось выдать права VPN-движку: ' + (r.stderr || '').trim());
+      }
+    } else {
+      const script = todo.map(sp => `/usr/bin/install -o root -g root -m 4755 -- ${q(sp.src)} ${q(sp.out)}`).join(' && ');
+      if (!fs.existsSync('/usr/bin/pkexec')) throw new Error('Не удалось выдать права VPN-движку: не найден pkexec (установите policykit-1)');
+      const r = spawnSync('/usr/bin/pkexec', ['/bin/sh', '-c', script], { encoding: 'utf8' });
+      if (r.error) throw new Error('Не удалось выдать права VPN-движку: ' + r.error.message);
+      if (r.status !== 0) {
+        if (/not authorized|dismissed|cancel/i.test(r.stderr || '')) throw new Error('Нужны права администратора');
+        throw new Error('Не удалось выдать права VPN-движку: ' + (r.stderr || '').trim());
+      }
+    }
+    for (const sp of todo) { try { fs.writeFileSync(sp.out + '.src', this._binWant(sp)); } catch {} }
   }
 
   // macOS: туннелю нужны права root. Копируем mihomo в папку данных и один раз (и после обновления)
@@ -233,7 +289,7 @@ class Engines extends EventEmitter {
 
   // ---------- Обход DPI ----------
   strategies() {
-    if (process.platform === 'darwin') return tpws.STRATEGIES;
+    if (UNIX) return tpws.STRATEGIES;
     try { return zapret.loadStrategies(this.zapretDir); } catch { return []; }
   }
 
@@ -243,7 +299,7 @@ class Engines extends EventEmitter {
   zapretEngine() { return zapret.engineFiles(this.zapretDir); }
 
   async startDpi({ strategy, game, ipset, userDomains = [], strict = false, youtubeWs = true, waitMs = 2500 }) {
-    if (process.platform === 'darwin') return this.startDpiMac({ strategy, ipset, userDomains, strict });
+    if (UNIX) return this.startDpiUnix({ strategy, ipset, userDomains, strict });
     await this.stop();
     this._set({ mode: 'dpi', status: 'connecting', error: null, since: 0 });
     try {
@@ -277,8 +333,9 @@ class Engines extends EventEmitter {
     }
   }
 
-  // macOS: tpws (SOCKS) + mihomo с туннелем. При смене только стратегии mihomo не перезапускаем.
-  async startDpiMac({ strategy, ipset, userDomains, strict }) {
+  // macOS/Linux: tpws (SOCKS) + mihomo с туннелем. При смене только стратегии mihomo не перезапускаем.
+  async startDpiUnix({ strategy, ipset, userDomains, strict }) {
+    if (LINUX) await this.ensureUnixBins(['mihomo', 'tpws']);
     const st = tpws.STRATEGIES.find(s => s.id === strategy) || tpws.STRATEGIES[0];
     const key = JSON.stringify({ ipset, userDomains, strict });
     if (this.state.mode === 'dpi' && this.proc && this.dpiMac && this.dpiMac.key === key) {
@@ -299,8 +356,11 @@ class Engines extends EventEmitter {
       const port = 20000 + crypto.randomInt(20000);
       this.dpiMac = { key, port };
       await this._startTpws(st, port);
-      this.relay = new UdpRelay({ bindAddr: this.auxNet });
-      const udpPort = await this.relay.start();
+      let udpPort = null;
+      if (MAC) {
+        this.relay = new UdpRelay({ bindAddr: this.auxNet });
+        udpPort = await this.relay.start();
+      }
       const ctl = 20000 + crypto.randomInt(20000);
       const secret = crypto.randomBytes(16).toString('hex');
       const cfgPath = path.join(dir, 'config.json');
@@ -329,11 +389,15 @@ class Engines extends EventEmitter {
 
   async _startTpws(st, port) {
     this._stopAux();
-    const exe = this.tpwsExe;
+    let exe = this.tpwsExe;
+    if (LINUX) {
+      await this.ensureUnixBins(['tpws']);
+      exe = path.join(this.dataDir, 'bin', 'tpws');
+    }
     if (!fs.existsSync(exe)) throw new Error('Не найден tpws (engines/tpws)');
     const net0 = tpws.primaryAddr();
     if (!net0) throw new Error('Нет подключения к сети');
-    const a = spawn(exe, tpws.args(st, { port, bindAddr: net0.addr }), { stdio: ['ignore', 'ignore', 'pipe'] });
+    const a = spawn(exe, tpws.args(st, { port, bindAddr: net0.addr, bindIface: LINUX ? net0.iface : null }), { stdio: ['ignore', 'ignore', 'pipe'] });
     let err = '';
     a.stderr.on('data', (b) => { err = (err + b.toString('utf8')).slice(-400); });
     this.aux = a; this.auxNet = net0.addr; this.auxSt = st;

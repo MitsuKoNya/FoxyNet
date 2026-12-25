@@ -49,6 +49,7 @@ button svg,.set-tab svg{pointer-events:none}
 body.mac .tb-ctrls{display:none}
 body.mac .tb-brand{padding-left:64px}
 body.mac .win-only{display:none!important}
+body.linux .win-only{display:none!important}
 .body{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
 #app{flex:1;min-width:0;position:relative;overflow:hidden}
 .glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(70px);opacity:.5;transition:all .8s;z-index:0}
@@ -430,11 +431,11 @@ html.fx-capture #app:not(.settings-open) .settings{opacity:0!important;pointer-e
 
           <!-- DPI -->
           <div class="page" id="p-dpi">
-            <div class="ph"><div><div class="h">Обход DPI</div><div class="sub" data-mac="tpws из zapret · без VPN, сайты из списков zapret и голос Discord идут напрямую">Стратегии zapret от flowseal · без VPN, трафик идёт напрямую</div></div>
+            <div class="ph"><div><div class="h">Обход DPI</div><div class="sub" data-mac="tpws из zapret · без VPN, сайты из списков zapret и голос Discord идут напрямую" data-linux="tpws из zapret · без VPN, сайты из списков zapret идут напрямую">Стратегии zapret от flowseal · без VPN, трафик идёт напрямую</div></div>
               <button class="btn ghost" id="dpiToggle" onclick="toggleDpi()">Включить обход DPI</button></div>
             <div class="grid2">
               <div class="card">
-                <h3>Стратегия <span class="tag p" data-mac="tpws">zapret</span></h3>
+                <h3>Стратегия <span class="tag p" data-mac="tpws" data-linux="tpws">zapret</span></h3>
                 <div class="strats" id="strats"></div>
                 <div class="auto">
                   <div class="grow"><div class="t">Автоподбор</div><div class="d" id="autoD">Перебрать стратегии и выбрать ту, с которой открываются YouTube и Discord</div><div class="bar" id="autoBar"><i></i></div></div>
@@ -528,7 +529,7 @@ html.fx-capture #app:not(.settings-open) .settings{opacity:0!important;pointer-e
                 <h3>Приложение</h3>
                 <div class="tg"><div><div class="t">Язык</div><div class="d">Язык интерфейса</div></div>
                   <select id="langSel" onchange="setLang(this.value)"><option value="auto">Как в системе</option><option value="ru">Русский</option><option value="en">English</option></select></div>
-                <div class="tg desktop-only"><div><div class="t" data-mac="Открывать при входе в систему">Запускать с Windows</div><div class="d" data-mac="В строке меню, без окна">Свёрнуто в трей, с правами администратора</div></div><button class="sw" id="swAuto" onclick="toggleAuto(this)"></button></div>
+                <div class="tg desktop-only"><div><div class="t" data-mac="Открывать при входе в систему">Запускать с Windows</div><div class="d" data-mac="В строке меню, без окна" data-linux="В трее, без окна">Свёрнуто в трей, с правами администратора</div></div><button class="sw" id="swAuto" onclick="toggleAuto(this)"></button></div>
                 <div class="tg"><div><div class="t">Восстанавливать режим</div><div class="d">Включать последний режим при запуске</div></div><button class="sw" id="swRestore" onclick="toggleSet(this,'restoreMode')"></button></div>
                 <div class="tg desktop-only"><div><div class="t">Строгая маршрутизация</div><div class="d">Программы не смогут обойти VPN, пока он включён</div></div><button class="sw" id="swStrict" onclick="toggleSet(this,'strict')"></button></div>
               </div>

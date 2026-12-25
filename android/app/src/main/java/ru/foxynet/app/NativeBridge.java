@@ -112,7 +112,7 @@ public class NativeBridge {
         c.setInstanceFollowRedirects(true);
         c.setConnectTimeout(15000);
         c.setReadTimeout(120000);
-        c.setRequestProperty("User-Agent", "FoxyNet/2.1.2 Android");
+        c.setRequestProperty("User-Agent", "FoxyNet/2.2.0 Android");
         int code = c.getResponseCode();
         if (code < 200 || code >= 400) throw new RuntimeException("HTTP " + code);
         InputStream is = c.getInputStream();
@@ -213,7 +213,7 @@ public class NativeBridge {
         c.setConnectTimeout(9000);
         c.setReadTimeout(15000);
         c.setRequestMethod("GET");
-        c.setRequestProperty("User-Agent", "FoxyNet/2.1.2 Android");
+        c.setRequestProperty("User-Agent", "FoxyNet/2.2.0 Android");
         c.setRequestProperty("Accept", "*/*");
         try {
             int code = c.getResponseCode();
@@ -244,7 +244,7 @@ public class NativeBridge {
             c.setConnectTimeout(7000);
             c.setReadTimeout(7000);
             c.setRequestMethod("GET");
-            c.setRequestProperty("User-Agent", "FoxyNet/2.1.2 Android");
+            c.setRequestProperty("User-Agent", "FoxyNet/2.2.0 Android");
             c.setRequestProperty("Cache-Control", "no-cache");
             int code = c.getResponseCode();
             try { InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream(); if (is != null) is.close(); } catch (Throwable ignored) {}

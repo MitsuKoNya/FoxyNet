@@ -47,8 +47,8 @@ class TgWs extends EventEmitter {
   // exe из папки компонента копируется в свою папку (рядом нужна записываемая TgWsProxy_data).
   // macOS: копируется «TG WS Proxy.app», папка данных — рядом с его исполняемым файлом внутри .app
   _prepare(srcDir, version, { port, secret }) {
-    const MAC = process.platform === 'darwin', APP = 'TG WS Proxy.app';
-    const exe = MAC ? path.join(this.runDir, APP, 'Contents', 'MacOS', 'TgWsProxy') : path.join(this.runDir, 'TgWsProxy.exe');
+    const MAC = process.platform === 'darwin', LINUX = process.platform === 'linux', APP = 'TG WS Proxy.app';
+    const exe = MAC ? path.join(this.runDir, APP, 'Contents', 'MacOS', 'TgWsProxy') : LINUX ? path.join(this.runDir, 'TgWsProxy') : path.join(this.runDir, 'TgWsProxy.exe');
     const verFile = path.join(this.runDir, 'version.txt');
     let cur = null; try { cur = fs.readFileSync(verFile, 'utf8'); } catch {}
     if (cur !== version || !fs.existsSync(exe)) {
@@ -62,6 +62,10 @@ class TgWs extends EventEmitter {
         if (r.status !== 0) throw new Error('Не удалось скопировать TG WS Proxy');
         spawnSync('xattr', ['-cr', path.join(this.runDir, APP)]);
         if (fs.existsSync(keep)) fs.renameSync(keep, data);
+      } else if (LINUX) {
+        fs.mkdirSync(this.runDir, { recursive: true });
+        fs.copyFileSync(path.join(srcDir, 'TgWsProxy'), exe);
+        fs.chmodSync(exe, 0o755);
       } else fs.copyFileSync(path.join(srcDir, 'TgWsProxy.exe'), exe);
       fs.writeFileSync(verFile, version);
     }
@@ -83,7 +87,7 @@ class TgWs extends EventEmitter {
       if (!(await portFree(port))) throw new Error(`Порт ${port} занят — закройте другой TG WS Proxy`);
       const exe = this._prepare(srcDir, version, { port, secret });
       this.stopping = false;
-      const p = spawn(exe, [], { cwd: this.runDir, windowsHide: true, stdio: 'ignore' });
+      const p = spawn(exe, [], { cwd: this.runDir, windowsHide: true, stdio: 'ignore', detached: process.platform === 'linux' });
       this.proc = p;
       p.on('exit', (code) => {
         if (this.proc !== p) return;
@@ -109,9 +113,13 @@ class TgWs extends EventEmitter {
     this.stopping = true;
     // exe собран PyInstaller и запускает дочерний процесс — гасим всё дерево
     if (process.platform === 'win32') spawnSync('taskkill', ['/F', '/T', '/PID', String(p.pid)], { windowsHide: true });
+    else if (process.platform === 'linux') { try { process.kill(-p.pid, 'SIGTERM'); } catch { try { p.kill(); } catch {} } }
     else { try { p.kill(); } catch {} }
     for (let i = 0; i < 20 && this.proc === p; i++) await sleep(100);
-    if (this.proc === p && process.platform !== 'win32') { try { p.kill('SIGKILL'); } catch {} }
+    if (this.proc === p && process.platform !== 'win32') {
+      if (process.platform === 'linux') { try { process.kill(-p.pid, 'SIGKILL'); } catch { try { p.kill('SIGKILL'); } catch {} } }
+      else { try { p.kill('SIGKILL'); } catch {} }
+    }
     this.proc = null;
     this._set({ status: 'off', error: null });
   }

@@ -23,8 +23,44 @@ const STRATEGIES = [
   { id: 'tpws-host-disorder', name: 'ALT 6', args: ['--split-pos=1,host,midsld', '--disorder', '--domcase', ...HTTP] },
 ];
 
+// Linux: физический интерфейс маршрута по умолчанию и его IPv4 (через /proc/net/route).
+// Туннель mihomo (FoxyNet/utun*) пропускаем: tpws должен выходить напрямую, мимо TUN.
+function linuxPrimaryAddr() {
+  const all = os.networkInterfaces();
+  const pick = (iface) => {
+    const v4 = (all[iface] || []).find(a => a.family === 'IPv4' && !a.internal);
+    return v4 ? { iface, addr: v4.address } : null;
+  };
+  const tunRe = /^(lo|tun|tap|utun|FoxyNet|Meta|mihomo)/i;
+  let candidates = [];
+  try {
+    const lines = fs.readFileSync('/proc/net/route', 'utf8').trim().split('\n').slice(1);
+    for (const line of lines) {
+      const f = line.trim().split(/\s+/);
+      if (f.length < 8) continue;
+      const [iface, dest, , flags, , , metric, mask] = f;
+      if (dest !== '00000000' || mask !== '00000000') continue;
+      if (!(parseInt(flags, 16) & 1)) continue;
+      candidates.push({ iface, metric: parseInt(metric, 10) || 0 });
+    }
+  } catch {}
+  candidates.sort((a, b) => a.metric - b.metric);
+  for (const c of candidates) {
+    if (tunRe.test(c.iface)) continue;
+    const r = pick(c.iface);
+    if (r) return r;
+  }
+  for (const [iface, list] of Object.entries(all)) {
+    if (tunRe.test(iface)) continue;
+    const v4 = (list || []).find(a => a.family === 'IPv4' && !a.internal);
+    if (v4) return { iface, addr: v4.address };
+  }
+  return null;
+}
+
 // Основной сетевой интерфейс и его IPv4 (через него идёт маршрут по умолчанию)
 function primaryAddr() {
+  if (process.platform === 'linux') return linuxPrimaryAddr();
   const r = spawnSync('route', ['-n', 'get', 'default'], { encoding: 'utf8' });
   const iface = ((r.stdout || '').match(/interface:\s*(\S+)/) || [])[1];
   const all = os.networkInterfaces();
@@ -35,8 +71,8 @@ function primaryAddr() {
   return null;
 }
 
-function args(strategy, { port, bindAddr }) {
-  return ['--socks', '--bind-addr=127.0.0.1', `--port=${port}`, `--connect-bind-addr=${bindAddr}`, ...strategy.args];
+function args(strategy, { port, bindAddr, bindIface = null }) {
+  return ['--socks', '--bind-addr=127.0.0.1', `--port=${port}`, `--connect-bind-addr=${bindAddr}`, ...(bindIface ? [`--connect-bind-iface=${bindIface}`] : []), ...strategy.args];
 }
 
 // Списки zapret → файлы правил mihomo (домены — «+.домен», подсети — как есть)

@@ -11,9 +11,15 @@ const API = window.foxynet || DemoAPI();
 document.addEventListener('dragstart', e => e.preventDefault());
 document.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
 const DEMO = !window.foxynet;
-// macOS (в демо-режиме — адрес с ?mac): свои подписи и без разделов, которых на Mac пока нет
-const MAC = (window.foxynet && window.foxynet.platform === 'darwin') || new URLSearchParams(location.search).has('mac');
-if (MAC) { document.body.classList.add('mac'); $$('[data-mac]').forEach(el => { el.textContent = el.dataset.mac; }); }
+// macOS и Linux (в демо-режиме — адрес с ?mac): свои подписи и без разделов, которых там нет
+const PLATFORM = (window.foxynet && window.foxynet.platform) || '';
+const MAC = PLATFORM === 'darwin' || new URLSearchParams(location.search).has('mac');
+const LINUX = PLATFORM === 'linux';
+const UNIX = MAC || LINUX;
+if (MAC) document.body.classList.add('mac');
+if (LINUX) document.body.classList.add('linux');
+if (UNIX) $$('[data-mac]').forEach(el => { el.textContent = el.dataset.mac; });
+if (LINUX) $$('[data-linux]').forEach(el => { el.textContent = el.dataset.linux; });
 translateDom();
 
 let ST = null, PINGS = {}, WANT = null, BUSY = false, MODE_SEQ = 0, picking = false, statTimer = null, clockTimer = null;
@@ -307,7 +313,7 @@ async function tgCopy() { await API.tgCopy(); toast(t('Ссылка скопир
 
 /* ---------------- обновления ---------------- */
 // macOS: от zapret обновляются только списки сайтов (tpws встроен в программу и обновляется вместе с ней)
-const COMP_ORDER = [['mihomo', 'VPN-движок mihomo'], ['zapret', MAC ? 'Списки zapret (flowseal)' : 'zapret (flowseal)'], ['tgws', 'TG WS Proxy (flowseal)']];
+const COMP_ORDER = [['mihomo', 'VPN-движок mihomo'], ['zapret', UNIX ? 'Списки zapret (flowseal)' : 'zapret (flowseal)'], ['tgws', 'TG WS Proxy (flowseal)']];
 const COMP_ORDER_ANDROID = [['mihomo', 'VPN-движок mihomo'], ['zapret', 'Обход DPI ByeDPI']];
 function renderComps(c) {
   if (!c) return;
@@ -704,7 +710,7 @@ function renderApps() {
     const hue = [...n].reduce((h, c) => h + c.charCodeAt(0), 0) % 360;
     return `<div class="app"><div class="ai" style="background:hsla(${hue},70%,60%,.15);color:hsl(${hue},70%,70%)">${esc(n[0] || '?')}</div><div class="grow"><div>${esc(n)}</div><div class="p">${esc(a.path)}</div></div>
       <span class="pdel" title="${t('Убрать')}" onclick="delApp(${i})">×</span><button class="sw ${a.on ? 'on' : ''}" onclick="togApp(${i})"></button></div>`;
-  }).join('') || '<div class="mini" style="padding:6px 0">' + t(MAC ? 'Добавьте программу кнопкой «Выбрать приложение»' : 'Добавьте программу кнопкой «Выбрать .exe»') + '</div>';
+  }).join('') || '<div class="mini" style="padding:6px 0">' + t(UNIX ? 'Добавьте программу кнопкой «Выбрать приложение»' : 'Добавьте программу кнопкой «Выбрать .exe»') + '</div>';
   $('#cntApps').textContent = t('{0} выбрано', apps.filter(a => a.on).length);
 }
 function togApp(i) { const apps = ST.settings.routes.apps.map(a => ({ ...a })); apps[i].on = !apps[i].on; saveRoutes({ apps }); }

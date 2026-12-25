@@ -3,6 +3,7 @@
 // Автообновление самого приложения FoxyNet через GitHub Releases.
 // Windows: скачивает FoxyNet-Setup-<версия>.exe и запускает тихую установку (/S).
 // macOS: скачивает FoxyNet-<версия>-arm64-mac.zip, распаковывает и заменяет FoxyNet.app.
+// Linux: скачивает FoxyNet-<версия>-linux-x64.tar.gz, распаковывает и заменяет папку приложения.
 
 const fs = require('fs');
 const path = require('path');
@@ -36,6 +37,7 @@ class AppUpdate extends EventEmitter {
     const list = assets || [];
     if (process.platform === 'win32') return list.find(a => /^FoxyNet-Setup-.*\.exe$/i.test(a.name));
     if (process.platform === 'darwin') return list.find(a => /^FoxyNet-.*\.zip$/i.test(a.name) && /mac/i.test(a.name));
+    if (process.platform === 'linux') return list.find(a => /^FoxyNet-.*-linux-x64\.tar\.gz$/i.test(a.name));
     return null;
   }
 
@@ -95,6 +97,36 @@ class AppUpdate extends EventEmitter {
     if (process.platform === 'win32') {
       spawn(file, ['/S'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
       setTimeout(() => { app.quit(); }, 900);
+      return;
+    }
+    if (process.platform === 'linux') {
+      const appDir = path.dirname(process.execPath);
+      try { fs.accessSync(path.dirname(appDir), fs.constants.W_OK); } catch { throw new Error('Нет прав на обновление — установите FoxyNet через Install FoxyNet.sh в домашнюю папку'); }
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'foxynet-update-'));
+      const script = path.join(tmp, 'update.sh');
+      const q = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
+      const sh = `#!/bin/bash
+sleep 2
+WORK=${q(tmp)}/work
+mkdir -p "$WORK" || exit 1
+tar -xzf ${q(file)} -C "$WORK" || exit 1
+NEW="$WORK/FoxyNet"
+[ -x "$NEW/FoxyNet" ] || NEW="$(dirname "$(find "$WORK" -maxdepth 3 -type f -name FoxyNet | head -1)")"
+[ -x "$NEW/FoxyNet" ] || exit 1
+OLD=${q(appDir)}
+BACKUP="${OLD}.old.$$"
+mv "$OLD" "$BACKUP" || exit 1
+if mv "$NEW" "$OLD"; then
+  rm -rf "$BACKUP" "$WORK"
+  cd / && nohup "$OLD/FoxyNet" >/dev/null 2>&1 &
+else
+  mv "$BACKUP" "$OLD"
+  exit 1
+fi
+`;
+      fs.writeFileSync(script, sh, { mode: 0o755 });
+      spawn('/bin/bash', [script], { detached: true, stdio: 'ignore' }).unref();
+      setTimeout(() => { app.quit(); }, 500);
       return;
     }
     if (process.platform === 'darwin') {

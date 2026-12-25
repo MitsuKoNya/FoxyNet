@@ -12,17 +12,19 @@ const { EventEmitter } = require('events');
 const zlib = require('zlib');
 
 const MAC = process.platform === 'darwin';
+const LINUX = process.platform === 'linux';
+const UNIX = MAC || LINUX;
 const MAC_TG_APP = 'TG WS Proxy.app';
 
 const DEFS = {
   mihomo: {
     title: 'VPN-движок mihomo',
     repo: 'MetaCubeX/mihomo',
-    asset: (tag) => MAC ? `mihomo-darwin-arm64-${tag}.gz` : `mihomo-windows-amd64-compatible-${tag}.zip`,
+    asset: (tag) => MAC ? `mihomo-darwin-arm64-${tag}.gz` : LINUX ? `mihomo-linux-amd64-compatible-${tag}.gz` : `mihomo-windows-amd64-compatible-${tag}.zip`,
     bundled: (eng) => path.join(eng, 'mihomo'),
-    // готовый файл: mihomo.exe (на Mac — mihomo из .gz)
+    // готовый файл: mihomo.exe (на Mac/Linux — mihomo из .gz)
     async install(file, dir, h) {
-      if (MAC) {
+      if (UNIX) {
         fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(path.join(dir, 'mihomo'), zlib.gunzipSync(fs.readFileSync(file)), { mode: 0o755 });
         return;
@@ -35,7 +37,7 @@ const DEFS = {
       fs.renameSync(exe, path.join(dir, 'mihomo.exe'));
       fs.rmSync(tmp, { recursive: true, force: true });
     },
-    valid: (dir) => MAC ? fs.existsSync(path.join(dir, 'mihomo')) : fs.existsSync(path.join(dir, 'mihomo.exe')) || fs.existsSync(path.join(dir, 'mihomo.zip')),
+    valid: (dir) => UNIX ? fs.existsSync(path.join(dir, 'mihomo')) : fs.existsSync(path.join(dir, 'mihomo.exe')) || fs.existsSync(path.join(dir, 'mihomo.zip')),
   },
   zapret: {
     title: 'Обход DPI (zapret, flowseal)',
@@ -51,18 +53,19 @@ const DEFS = {
       fs.renameSync(root, dir);
       fs.rmSync(tmp, { recursive: true, force: true });
     },
-    // macOS: из релиза нужны только списки сайтов (winws там не работает)
-    valid: (dir) => MAC ? fs.existsSync(path.join(dir, 'lists', 'list-general.txt'))
+    // macOS/Linux: из релиза нужны только списки сайтов (winws там не работает)
+    valid: (dir) => UNIX ? fs.existsSync(path.join(dir, 'lists', 'list-general.txt'))
       : (fs.existsSync(path.join(dir, 'bin', 'winws2.exe')) || fs.existsSync(path.join(dir, 'bin', 'winws.exe')))
         && fs.readdirSync(dir).some(f => /^general.*\.bat$/i.test(f)),
   },
   tgws: {
     title: 'Telegram-прокси (tg-ws-proxy)',
     repo: 'Flowseal/tg-ws-proxy',
-    asset: () => MAC ? 'TgWsProxy_macos_universal.dmg' : 'TgWsProxy_windows.exe',
+    asset: () => MAC ? 'TgWsProxy_macos_universal.dmg' : LINUX ? 'TgWsProxy_linux_amd64' : 'TgWsProxy_windows.exe',
     bundled: (eng) => path.join(eng, 'tgws'),
     async install(file, dir) {
       fs.mkdirSync(dir, { recursive: true });
+      if (LINUX) { fs.copyFileSync(file, path.join(dir, 'TgWsProxy')); fs.chmodSync(path.join(dir, 'TgWsProxy'), 0o755); return; }
       if (!MAC) { fs.copyFileSync(file, path.join(dir, 'TgWsProxy.exe')); return; }
       // macOS: из образа .dmg берём «TG WS Proxy.app»
       const mnt = dir + '.mnt';
@@ -80,14 +83,44 @@ const DEFS = {
         fs.rmSync(mnt, { recursive: true, force: true });
       }
     },
-    valid: (dir) => MAC ? fs.existsSync(path.join(dir, MAC_TG_APP, 'Contents', 'MacOS', 'TgWsProxy')) : fs.existsSync(path.join(dir, 'TgWsProxy.exe')),
+    valid: (dir) => MAC ? fs.existsSync(path.join(dir, MAC_TG_APP, 'Contents', 'MacOS', 'TgWsProxy')) : LINUX ? fs.existsSync(path.join(dir, 'TgWsProxy')) : fs.existsSync(path.join(dir, 'TgWsProxy.exe')),
   },
 };
 
-// Распаковка zip: tar (есть в Windows 10+), запасной вариант — PowerShell
+// Чистый JS-разбор zip (Linux: там GNU tar не умеет zip, а unzip может отсутствовать)
+function unzipNode(file, dest) {
+  const buf = fs.readFileSync(file);
+  let e = buf.length - 22; while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('не удалось распаковать архив');
+  const count = buf.readUInt16LE(e + 10); let off = buf.readUInt32LE(e + 16);
+  if (count === 0xFFFF || off === 0xFFFFFFFF) throw new Error('не удалось распаковать архив');
+  for (let i = 0; i < count; i++) {
+    if (buf.readUInt32LE(off) !== 0x02014b50) throw new Error('не удалось распаковать архив');
+    const method = buf.readUInt16LE(off + 10), csize = buf.readUInt32LE(off + 20), nl = buf.readUInt16LE(off + 28), el = buf.readUInt16LE(off + 30), cl = buf.readUInt16LE(off + 32);
+    const lo = buf.readUInt32LE(off + 42), name = buf.toString('utf8', off + 46, off + 46 + nl);
+    const lnl = buf.readUInt16LE(lo + 26), lel = buf.readUInt16LE(lo + 28), ds = lo + 30 + lnl + lel;
+    const raw = buf.subarray(ds, ds + csize);
+    if (name && !name.includes('\0') && !name.split('/').includes('..') && !name.startsWith('/')) {
+      const target = path.join(dest, name);
+      if (name.endsWith('/')) fs.mkdirSync(target, { recursive: true });
+      else {
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, method === 8 ? zlib.inflateRawSync(raw) : raw);
+      }
+    }
+    off += 46 + nl + el + cl;
+  }
+}
+
+// Распаковка zip: tar (есть в Windows 10+), запасной вариант — PowerShell; Linux — чистый JS
 function unzipWin(file, dest) {
   fs.rmSync(dest, { recursive: true, force: true });
   fs.mkdirSync(dest, { recursive: true });
+  if (process.platform === 'linux') {
+    unzipNode(file, dest);
+    if (!fs.readdirSync(dest).length) throw new Error('не удалось распаковать архив');
+    return;
+  }
   let r = spawnSync('tar', ['-xf', file, '-C', dest], { windowsHide: true });
   if (r.status !== 0 || !fs.readdirSync(dest).length) {
     r = spawnSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${file.replace(/'/g, "''")}' -DestinationPath '${dest.replace(/'/g, "''")}' -Force`], { windowsHide: true });
@@ -238,7 +271,7 @@ class Components extends EventEmitter {
   }
 }
 
-// Компоненты, которые обновляются. На Mac от zapret берутся только списки сайтов, сам tpws встроен в программу
+// Компоненты, которые обновляются. На Mac/Linux от zapret берутся только списки сайтов, сам tpws встроен в программу
 // (готовый tpws из релизов zapret на новых macOS падает, поэтому он собирается вместе с FoxyNet).
 const PLATFORM_COMPONENTS = ['mihomo', 'zapret', 'tgws'];
 

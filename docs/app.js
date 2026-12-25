@@ -6,10 +6,10 @@
 
   const translations = {
     ru: {
-      'meta.title': 'FoxyNet — минималистичный VPN-клиент для Windows, macOS, Android и Android TV',
-      'meta.description': 'FoxyNet {version} — чёрно-белый VPN-клиент с профилями и подписками, гибкими маршрутами, обходом DPI и раздельным VPN на Android. Скачать для Windows, macOS, Android и Android TV.',
+      'meta.title': 'FoxyNet — минималистичный VPN-клиент для Windows, macOS, Linux, Android и Android TV',
+      'meta.description': 'FoxyNet {version} — чёрно-белый VPN-клиент с профилями и подписками, гибкими маршрутами, обходом DPI и раздельным VPN на Android. Скачать для Windows, macOS, Linux, Android и Android TV.',
       'og.title': 'FoxyNet — VPN, который выглядит иначе',
-      'og.description': 'Минималистичный чёрно-белый VPN-клиент для Windows, macOS, Android и Android TV. Версия {version}.',
+      'og.description': 'Минималистичный чёрно-белый VPN-клиент для Windows, macOS, Linux, Android и Android TV. Версия {version}.',
 
       'a11y.skip': 'Перейти к содержанию',
       'a11y.brand': 'FoxyNet — на главную',
@@ -22,6 +22,7 @@
       'a11y.protocols': 'Поддерживаемые протоколы',
       'a11y.dlWindows': 'Скачать FoxyNet {version} для Windows с GitHub Releases',
       'a11y.dlMacos': 'Скачать FoxyNet {version} для macOS с GitHub Releases',
+      'a11y.dlLinux': 'Скачать FoxyNet {version} для Linux с GitHub Releases',
       'a11y.dlAndroid': 'Скачать FoxyNet {version} для Android с GitHub Releases',
       'a11y.dlAndroidTv': 'Скачать FoxyNet {version} для Android TV с GitHub Releases',
       'a11y.releases': 'Открыть все релизы FoxyNet на GitHub',
@@ -40,7 +41,7 @@
       'hero.badgeSuffix': 'уже доступна',
       'hero.title1': 'VPN, который',
       'hero.title2': 'выглядит иначе',
-      'hero.lead': 'Минималистичный чёрно-белый VPN-клиент для Windows, macOS, Android и Android TV. Свои профили и подписки, гибкие маршруты и обход DPI — всё в одном приложении.',
+      'hero.lead': 'Минималистичный чёрно-белый VPN-клиент для Windows, macOS, Linux, Android и Android TV. Свои профили и подписки, гибкие маршруты и обход DPI — всё в одном приложении.',
       'hero.download': 'Скачать',
 
       'stats.platforms': 'платформы',
@@ -73,7 +74,7 @@
       'features.split.tag2': 'Все, кроме выбранных',
 
       'features.updates.title': 'Автообновление',
-      'features.updates.desc': 'Приложение и движки проверяют GitHub Releases. Автообновление по умолчанию выключено и включается в настройках: Windows и macOS устанавливают обновление на месте, Android передаёт APK системному установщику.',
+      'features.updates.desc': 'Приложение и движки проверяют GitHub Releases. Автообновление по умолчанию выключено и включается в настройках: Windows, macOS и Linux устанавливают обновление на месте, Android передаёт APK системному установщику.',
 
       'features.ui.title': 'Чёрно-белый минимализм',
       'features.ui.desc': 'Никаких лишних красок и отвлекающих элементов. Только чёрный, белый и понятная типографика — интерфейс не мешает главному.',
@@ -81,7 +82,7 @@
       'features.ui.tag2': 'RU / EN',
 
       'download.eyebrow': 'Скачать',
-      'download.title': 'Один клиент. Четыре платформы.',
+      'download.title': 'Один клиент. Все платформы.',
       'download.leadPrefix': 'Актуальная версия —',
       'download.leadSuffix': '. Выберите свою платформу — сборка скачается напрямую с GitHub Releases.',
 
@@ -92,6 +93,9 @@
       'download.macos.meta': 'Apple Silicon',
       'download.macos.desc': 'Распакуйте архив, запустите «Install FoxyNet.command» и следуйте подсказкам. Если macOS блокирует запуск — нажмите правой кнопкой → «Открыть».',
       'download.macos.cta': 'Скачать для macOS',
+      'download.linux.meta': 'Ubuntu / Linux x64',
+      'download.linux.desc': 'Распакуйте архив и запустите «Install FoxyNet.sh» — приложение установится в домашнюю папку и появится в меню. Для VPN и обхода DPI Ubuntu один раз спросит пароль администратора.',
+      'download.linux.cta': 'Скачать для Linux',
 
       'download.android.meta': 'Телефон',
       'download.android.desc': 'Скачайте APK на телефон и откройте файл. Разрешите установку из неизвестных источников, когда система об этом попросит.',
@@ -109,11 +113,11 @@
       'source.title': 'Открытый код. Понятная сборка.',
       'source.lead': 'FoxyNet развивается открыто: исходники, скрипты сборки и релизы — в репозитории MitsuKoNya/FoxyNet на GitHub.',
       'source.foldersLabel': 'Структура репозитория',
-      'source.desktop.desc': 'Исходники и скрипты сборки для Windows и macOS на Electron.',
+      'source.desktop.desc': 'Исходники и скрипты сборки для Windows, macOS и Linux на Electron.',
       'source.android.desc': 'Приложение для Android и Android TV: Java, WebView-интерфейс, mihomo и ByeDPI.',
       'source.promo.desc': 'Промо-материалы на русском и английском: кадры 16:9 и квадрат.',
       'source.build.title': 'Релизы',
-      'source.build.desc': 'Релизы собираются под Windows, macOS, Android и Android TV.',
+      'source.build.desc': 'Релизы собираются под Windows, macOS, Linux, Android и Android TV.',
       'source.github': 'Открыть на GitHub',
       'source.releases': 'Все релизы',
 
@@ -139,10 +143,10 @@
     },
 
     en: {
-      'meta.title': 'FoxyNet — a minimalist VPN client for Windows, macOS, Android and Android TV',
-      'meta.description': 'FoxyNet {version} is a black-and-white VPN client with profiles and subscriptions, flexible routing, DPI bypass and split tunneling on Android. Download it for Windows, macOS, Android and Android TV.',
+      'meta.title': 'FoxyNet — a minimalist VPN client for Windows, macOS, Linux, Android and Android TV',
+      'meta.description': 'FoxyNet {version} is a black-and-white VPN client with profiles and subscriptions, flexible routing, DPI bypass and split tunneling on Android. Download it for Windows, macOS, Linux, Android and Android TV.',
       'og.title': 'FoxyNet — A VPN that looks different',
-      'og.description': 'A minimalist black-and-white VPN client for Windows, macOS, Android and Android TV. Version {version}.',
+      'og.description': 'A minimalist black-and-white VPN client for Windows, macOS, Linux, Android and Android TV. Version {version}.',
 
       'a11y.skip': 'Skip to content',
       'a11y.brand': 'FoxyNet — home',
@@ -155,6 +159,7 @@
       'a11y.protocols': 'Supported protocols',
       'a11y.dlWindows': 'Download FoxyNet {version} for Windows from GitHub Releases',
       'a11y.dlMacos': 'Download FoxyNet {version} for macOS from GitHub Releases',
+      'a11y.dlLinux': 'Download FoxyNet {version} for Linux from GitHub Releases',
       'a11y.dlAndroid': 'Download FoxyNet {version} for Android from GitHub Releases',
       'a11y.dlAndroidTv': 'Download FoxyNet {version} for Android TV from GitHub Releases',
       'a11y.releases': 'Open all FoxyNet releases on GitHub',
@@ -173,7 +178,7 @@
       'hero.badgeSuffix': 'is out now',
       'hero.title1': 'A VPN that',
       'hero.title2': 'looks different',
-      'hero.lead': 'A minimalist black-and-white VPN client for Windows, macOS, Android and Android TV. Your own profiles and subscriptions, flexible routing and DPI bypass — all in one app.',
+      'hero.lead': 'A minimalist black-and-white VPN client for Windows, macOS, Linux, Android and Android TV. Your own profiles and subscriptions, flexible routing and DPI bypass — all in one app.',
       'hero.download': 'Download',
 
       'stats.platforms': 'platforms',
@@ -206,7 +211,7 @@
       'features.split.tag2': 'All except selected',
 
       'features.updates.title': 'Automatic updates',
-      'features.updates.desc': 'The app and its engines check GitHub Releases. Updates are off by default and can be enabled in Settings: Windows and macOS install in place, while Android passes the APK to the system installer.',
+      'features.updates.desc': 'The app and its engines check GitHub Releases. Updates are off by default and can be enabled in Settings: Windows, macOS and Linux install in place, while Android passes the APK to the system installer.',
 
       'features.ui.title': 'Black-and-white minimalism',
       'features.ui.desc': 'No distracting colours or clutter. Just black, white and clear typography — the interface stays out of your way.',
@@ -214,7 +219,7 @@
       'features.ui.tag2': 'RU / EN',
 
       'download.eyebrow': 'Download',
-      'download.title': 'One client. Four platforms.',
+      'download.title': 'One client. Every platform.',
       'download.leadPrefix': 'The current version is',
       'download.leadSuffix': '. Pick your platform — the build downloads directly from GitHub Releases.',
 
@@ -225,6 +230,9 @@
       'download.macos.meta': 'Apple Silicon',
       'download.macos.desc': 'Unzip the archive, run “Install FoxyNet.command” and follow the prompts. If macOS blocks it, right-click → Open.',
       'download.macos.cta': 'Download for macOS',
+      'download.linux.meta': 'Ubuntu / Linux x64',
+      'download.linux.desc': 'Unpack the archive and run “Install FoxyNet.sh” — the app installs into your home folder and appears in the app menu. Ubuntu asks for the administrator password once for the VPN and DPI bypass.',
+      'download.linux.cta': 'Download for Linux',
 
       'download.android.meta': 'Phone',
       'download.android.desc': 'Download the APK to your phone and open the file. Allow installs from unknown sources when the system asks.',
@@ -242,11 +250,11 @@
       'source.title': 'Open code. Clear builds.',
       'source.lead': 'FoxyNet is developed in the open: source code, build scripts and releases live in the MitsuKoNya/FoxyNet repository on GitHub.',
       'source.foldersLabel': 'Repository layout',
-      'source.desktop.desc': 'Electron sources and build scripts for Windows and macOS.',
+      'source.desktop.desc': 'Electron sources and build scripts for Windows, macOS and Linux.',
       'source.android.desc': 'Android and Android TV app: Java, WebView UI, mihomo and ByeDPI.',
       'source.promo.desc': 'Promo materials in Russian and English: 16:9 and square formats.',
       'source.build.title': 'Releases',
-      'source.build.desc': 'Releases are built for Windows, macOS, Android and Android TV.',
+      'source.build.desc': 'Releases are built for Windows, macOS, Linux, Android and Android TV.',
       'source.github': 'Open on GitHub',
       'source.releases': 'All releases',
 
@@ -273,16 +281,18 @@
   };
 
   const RELEASE_API_URL = 'https://api.github.com/repos/MitsuKoNya/FoxyNet/releases/latest';
-  const FALLBACK_VERSION = '2.1.2';
+  const FALLBACK_VERSION = '2.2.0';
   const FALLBACK_DOWNLOADS = {
-    windows: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-Setup-2.1.2.exe',
-    macos: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.2-arm64-mac.zip',
-    android: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.2-phone.apk',
-    androidtv: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.1.2-tv.apk'
+    windows: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-Setup-2.2.0.exe',
+    macos: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.2.0-arm64-mac.zip',
+    linux: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.2.0-linux-x64.tar.gz',
+    android: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.2.0-phone.apk',
+    androidtv: 'https://github.com/MitsuKoNya/FoxyNet/releases/latest/download/FoxyNet-2.2.0-tv.apk'
   };
   const DOWNLOAD_PATTERNS = {
     windows: [/^FoxyNet-Setup-.*\.exe$/i],
     macos: [/^FoxyNet-.*-arm64-mac\.zip$/i, /^FoxyNet-.*mac.*\.zip$/i],
+    linux: [/^FoxyNet-.*-linux-x64\.tar\.gz$/i],
     android: [/^FoxyNet-.*-phone\.apk$/i],
     androidtv: [/^FoxyNet-.*-tv\.apk$/i]
   };
@@ -334,13 +344,13 @@
     if (uaDataPlatform) {
       if (/windows/i.test(uaDataPlatform)) return 'windows';
       if (/mac/i.test(uaDataPlatform)) return 'macos';
-      if (/linux|cros/i.test(uaDataPlatform)) return 'windows';
+      if (/linux|cros/i.test(uaDataPlatform)) return 'linux';
     }
 
     // 2. navigator.platform, unless the UA already names another desktop OS explicitly.
     if (/^win/i.test(platform)) return 'windows';
     if (/^mac/i.test(platform) && !/linux|x11/i.test(userAgent)) return 'macos';
-    if (/linux/i.test(platform)) return 'windows';
+    if (/linux/i.test(platform)) return 'linux';
 
     // 3. User-Agent string.
     if (/windows/i.test(userAgent)) return 'windows';
@@ -348,8 +358,9 @@
       || (/mac os x/i.test(userAgent) && !/iphone|ipad|ipod/i.test(userAgent))) {
       return 'macos';
     }
+    if (/linux|x11/i.test(userAgent)) return 'linux';
 
-    // Linux and unknown platforms fall back to the Windows installer, like the static hero link.
+    // Unknown platforms fall back to the Windows installer, like the static hero link.
     return 'windows';
   }
 
@@ -507,7 +518,7 @@
     }
   });
 
-  // Pull the latest release once on page load. On any failure the static 2.1.2 fallback stays active.
+  // Pull the latest release once on page load. On any failure the static 2.2.0 fallback stays active.
   async function loadLatestRelease() {
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     const timeoutId = controller ? window.setTimeout(() => controller.abort(), 8000) : null;

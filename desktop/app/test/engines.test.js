@@ -3,7 +3,7 @@
 // Тесты профилей, маршрутов, zapret и управления движками (на подставных процессах).
 const test = require('node:test');
 // поддельные .exe и файлы релизов для Windows — на macOS эти проверки не запускаются
-const WIN_ONLY = process.platform === 'darwin' && 'проверка поведения под Windows';
+const WIN_ONLY = process.platform !== 'win32' && 'проверка поведения под Windows';
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');

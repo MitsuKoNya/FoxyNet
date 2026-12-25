@@ -1,6 +1,6 @@
 # FoxyNet
 
-Минималистичный чёрно-белый VPN-клиент для **Windows, macOS, Android и Android TV**.
+Минималистичный чёрно-белый VPN-клиент для **Windows, macOS, Linux (Ubuntu), Android и Android TV**.
 
 Свои ключи и подписки (AmneziaWG, WireGuard, VLESS, VMess, Trojan, Shadowsocks, Hysteria 2, TUIC), маршрутизация сайтов, обход DPI (zapret на ПК, ByeDPI на Android), раздельный VPN по приложениям на Android и автообновление через GitHub Releases.
 
@@ -12,28 +12,30 @@
 |---|---|
 | Windows | `FoxyNet-Setup-<версия>.exe` |
 | macOS (Apple Silicon) | `FoxyNet-<версия>-arm64-mac.zip` |
+| Linux (Ubuntu x64) | `FoxyNet-<версия>-linux-x64.tar.gz` |
 | Android (телефон) | `FoxyNet-<версия>-phone.apk` |
 | Android TV | `FoxyNet-<версия>-tv.apk` |
 
 - **Windows** — запустить установщик (нужны права администратора для VPN и обхода DPI).
 - **macOS** — распаковать архив и открыть «Install FoxyNet.command» (если macOS блокирует — правый клик → «Открыть»).
+- **Linux (Ubuntu)** — распаковать архив и запустить `bash "Install FoxyNet.sh"` (установится в `~/.local/opt/FoxyNet` и меню приложений; для VPN/DPI Ubuntu один раз спросит пароль администратора).
 - **Android / Android TV** — установить APK, разрешить установку из неизвестных источников.
 
 ## Возможности
 
-- **Режимы OFF / VPN / DPI.** VPN поднимает TUN через mihomo (в Windows и macOS — системный TUN, на Android — `VpnService` + libmihomo).
+- **Режимы OFF / VPN / DPI.** VPN поднимает TUN через mihomo (в Windows, macOS и Linux — системный TUN, на Android — `VpnService` + libmihomo).
 - **Профили и подписки.** Ссылки `vpn://` (Amnezia), `.conf`, VLESS, VMess, Trojan, Shadowsocks, Hysteria 2, TUIC, WireGuard, ссылки на подписки и файлы Clash/sing-box/Xray.
 - **Маршруты.** Весь трафик · кроме российских · только заблокированные · только выбранные · все, кроме выбранных. Свои сайты (домены, IP, подсети) и приложения.
-- **Обход DPI.** На Windows — zapret (winws/winws2) и автоподбор стратегий. На macOS — tpws через туннель mihomo. На Android — ByeDPI (локальный SOCKS5 + TUN mihomo), стратегии Disorder / Split / Fake / OOB.
+- **Обход DPI.** На Windows — zapret (winws/winws2) и автоподбор стратегий. На macOS и Linux — tpws через туннель mihomo. На Android — ByeDPI (локальный SOCKS5 + TUN mihomo), стратегии Disorder / Split / Fake / OOB.
 - **Раздельный VPN на Android.** Режимы «только выбранные приложения через VPN» и «все, кроме выбранных» (`VpnService.addAllowedApplication` / `addDisallowedApplication`).
-- **Автообновление.** Приложение и движки проверяют GitHub Releases (по умолчанию выключено, включается в «Настройках»). Windows и macOS скачивают и устанавливают обновление, Android — APK через системный установщик.
+- **Автообновление.** Приложение и движки проверяют GitHub Releases (по умолчанию выключено, включается в «Настройках»). Windows, macOS и Linux скачивают и устанавливают обновление, Android — APK через системный установщик.
 - **Локальные списки на Android.** Домены и IP российских/заблокированных ресурсов встроены в APK, поэтому VPN на Android запускается без дозагрузки GeoIP/GeoSite.
 
 ## Структура репозитория
 
 ```
 FoxyNet/
-├─ desktop/   исходники и скрипты сборки для Windows и macOS (Electron)
+├─ desktop/   исходники и скрипты сборки для Windows, macOS и Linux (Electron)
 ├─ android/   исходники Android-приложения (Java, WebView UI, libmihomo, libbyedpi)
 ├─ promo/     промо-материалы (RU/EN, 16:9 и квадрат) и шаблон для рендера
 └─ docs/      статический лендинг для GitHub Pages (RU/EN)
@@ -59,6 +61,16 @@ cd desktop
 
 Результат — `desktop/app/dist-mac/FoxyNet-<версия>-arm64-mac.zip`.
 
+### Linux (Ubuntu x64)
+
+```bash
+cd desktop
+./build-linux.command
+```
+
+Результат — `desktop/app/dist-linux/FoxyNet-<версия>-linux-x64.tar.gz`.
+Внутри архив `FoxyNet/` и установщик `Install FoxyNet.sh`.
+
 ### Android
 
 ```bash
@@ -78,6 +90,7 @@ APK появятся в `android/app/build/outputs/apk/phone/release/` и `andro
 
 - `FoxyNet-Setup-<версия>.exe`
 - `FoxyNet-<версия>-arm64-mac.zip`
+- `FoxyNet-<версия>-linux-x64.tar.gz`
 - `FoxyNet-<версия>-phone.apk`
 - `FoxyNet-<версия>-tv.apk`
 

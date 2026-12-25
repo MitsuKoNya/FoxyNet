@@ -905,6 +905,12 @@ button {
   gap: 14px;
 }
 
+.download-grid > .download-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  width: min(100%, calc(50% - 7px));
+  justify-self: center;
+}
+
 .download-card {
   display: flex;
   flex-direction: column;
@@ -1755,6 +1761,10 @@ button {
   .features-grid,
   .download-grid {
     grid-template-columns: 1fr;
+  }
+
+  .download-grid > .download-card:last-child:nth-child(odd) {
+    width: 100%;
   }
 }
 

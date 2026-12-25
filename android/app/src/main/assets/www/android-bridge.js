@@ -2,7 +2,7 @@
 /* FoxyNet Android — мост между веб-интерфейсом и нативным VPN-сервисом (libmihomo + ByeDPI). */
 (() => {
   document.body.classList.add('android');
-  const APP_VERSION = '2.1.2';
+  const APP_VERSION = '2.2.0';
   const GITHUB_REPO = 'MitsuKoNya/FoxyNet';
   const GITHUB_URL = 'https://github.com/' + GITHUB_REPO;
   const DPI_PORT = 1081;

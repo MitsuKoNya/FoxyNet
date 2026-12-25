@@ -1,8 +1,8 @@
 {
   "name": "foxynet",
   "productName": "FoxyNet",
-  "version": "2.1.2",
-  "description": "VPN-клиент для Windows, macOS, Android и Android TV",
+  "version": "2.2.0",
+  "description": "VPN-клиент для Windows, macOS, Linux, Android и Android TV",
   "main": "main.js",
   "author": "MitsuKoNya",
   "license": "GPL-3.0-only",
@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "build": "electron-builder --win nsis"
+    "build": "electron-builder --win nsis",
+    "build:linux": "node tools/mklinux.js"
   },
   "devDependencies": {
     "electron": "^37.2.0",

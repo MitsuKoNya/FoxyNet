@@ -1,6 +1,6 @@
-# FoxyNet — сборка для Windows и macOS
+# FoxyNet — сборка для Windows, macOS и Linux
 
-Исходники Electron-версии (Windows/macOS). Запуск из исходников: `npm install && npm start` в папке `app`
+Исходники Electron-версии (Windows/macOS/Linux). Запуск из исходников: `npm install && npm start` в папке `app`
 (для VPN и обхода DPI на Windows нужны права администратора).
 
 - `app/main.js` — окно, трей, IPC, режимы VPN/DPI, автообновление приложения.
@@ -11,6 +11,7 @@
 Сборка:
 - Windows: `build-windows.bat` → `app/dist/FoxyNet-Setup-<версия>.exe`
 - macOS: `build-macos.command` → `app/dist-mac/FoxyNet-<версия>-arm64-mac.zip`
+- Linux (Ubuntu x64): `build-linux.command` → `app/dist-linux/FoxyNet-<версия>-linux-x64.tar.gz` (установщик `Install FoxyNet.sh`)
 
 Внутреннее имя данных (`app.setName('AELINK')`), идентификатор `ru.aether.aelink` и NSIS GUID сохранены для совместимости со старыми установками — так профили и настройки сохраняются при обновлении.
 Автообновление приложения идёт из GitHub Releases `MitsuKoNya/FoxyNet` (Настройки → Автообновление, по умолчанию выключено).

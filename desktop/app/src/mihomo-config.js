@@ -66,10 +66,17 @@ function siteRule(entry, target) {
 }
 
 function appRule(exePathOrName, target) {
+  const raw = String(exePathOrName || '');
   // macOS: программа — это папка .app, правило по пути к ней
-  const app = String(exePathOrName || '').match(/^(\/[^,]+?\.app)\/?$/);
-  if (app) return `PROCESS-PATH-REGEX,^${app[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/,${target}`;
-  const name = String(exePathOrName || '').split(/[\\/]/).pop();
+  const app = raw.match(/^(\/[^,]+?\.app)\/?$/);
+  if (app && process.platform === 'darwin') return `PROCESS-PATH-REGEX,^${app[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/,${target}`;
+  // Linux: путь к программе целиком или её имя
+  if (process.platform === 'linux') {
+    if (raw.startsWith('/')) return `PROCESS-PATH-REGEX,^${raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$,${target}`;
+    const name = raw.split(/[\\/]/).pop();
+    return name ? `PROCESS-NAME,${name},${target}` : null;
+  }
+  const name = raw.split(/[\\/]/).pop();
   if (!EXE.test(name)) return null;
   return `PROCESS-NAME,${name},${target}`;
 }
@@ -182,6 +189,7 @@ function buildDpiConfig({ controllerPort, secret, tpwsPort, udpPort = null, file
     tun: {
       enable: true,
       stack: 'mixed',
+      ...(process.platform === 'linux' ? { device: 'FoxyNet' } : {}),
       'auto-route': true,
       'auto-detect-interface': true,
       'strict-route': !!strictRoute,

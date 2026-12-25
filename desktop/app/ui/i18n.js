@@ -237,6 +237,11 @@ const EN = {
   'Мой сервер': 'My server',
   'неизвестная ошибка': 'unknown error',
   'Максим · LAPTOP-7Q': 'Maxim · LAPTOP-7Q',
+  'tpws из zapret · без VPN, сайты из списков zapret идут напрямую': 'tpws from zapret · no VPN, sites from zapret lists go directly',
+  'В трее, без окна': 'In the tray, no window',
+  'Нужны права администратора для VPN — Ubuntu запросит пароль': 'VPN needs administrator rights — Ubuntu will ask for your password',
+  'Нет прав на обновление — установите FoxyNet через Install FoxyNet.sh в домашнюю папку': 'No permission to update — install FoxyNet with Install FoxyNet.sh into your home folder',
+  'не найден pkexec (установите policykit-1)': 'pkexec not found (install policykit-1)',
 };
 
 // Сообщения вида «Префикс: подробности» — переводим префикс и подробности отдельно

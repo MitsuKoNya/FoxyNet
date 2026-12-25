@@ -31,6 +31,8 @@ app.setName('AELINK');
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 const MAC = process.platform === 'darwin';
+const LINUX = process.platform === 'linux';
+const UNIX = MAC || LINUX;
 
 // Собранная программа: без инструментов разработчика (при запуске без сборки они остаются для отладки).
 // Запуск с флагами отладки сразу закрывается, в меню нет «Toggle Developer Tools» и перезагрузки,
@@ -49,10 +51,15 @@ let quitting = false;
 const startHidden = process.argv.includes('--hidden');
 
 const enc = (text) => {
-  if (!safeStorage.isEncryptionAvailable()) throw new Error('Шифрование Windows недоступно');
-  return safeStorage.encryptString(text);
+  try { if (safeStorage.isEncryptionAvailable()) return safeStorage.encryptString(text); }
+  catch (e) { if (!LINUX) throw e; }
+  if (LINUX) return Buffer.concat([Buffer.from('FOXPLAIN:'), Buffer.from(text, 'utf8')]);
+  throw new Error('Шифрование Windows недоступно');
 };
-const dec = (buf) => safeStorage.decryptString(buf);
+const dec = (buf) => {
+  if (LINUX && buf.subarray(0, 9).toString() === 'FOXPLAIN:') return buf.subarray(9).toString('utf8');
+  return safeStorage.decryptString(buf);
+};
 
 // Язык интерфейса: из настроек или как в Windows
 function uiLang() {
@@ -68,6 +75,31 @@ function send(ch, data) { for (const w of [win, trayWin]) if (w && !w.isDestroye
 // Команда для перезапуска/автозапуска (в разработке — electron.exe + папка приложения)
 function selfCommand() {
   return app.isPackaged ? { exe: process.execPath, args: [] } : { exe: process.execPath, args: [app.getAppPath()] };
+}
+function linuxAutostartFile() { return path.join(app.getPath('appData'), 'autostart', 'foxynet.desktop'); }
+function autostartGet() {
+  if (MAC) return app.getLoginItemSettings().openAtLogin;
+  if (LINUX) return fs.existsSync(linuxAutostartFile());
+  return admin.autostartGet();
+}
+function desktopQuote(v) { return '"' + String(v).replace(/([\\"`$])/g, '\\$1') + '"'; }
+function autostartSet(on) {
+  if (MAC) {
+    if (typeof on === 'boolean') app.setLoginItemSettings({ openAtLogin: on });
+    return app.getLoginItemSettings().openAtLogin;
+  }
+  if (LINUX) {
+    const file = linuxAutostartFile();
+    if (!on) { try { fs.unlinkSync(file); } catch {} return false; }
+    const { exe, args } = selfCommand();
+    const exec = [exe, ...args, '--hidden'].map(desktopQuote).join(' ');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `[Desktop Entry]\nType=Application\nName=FoxyNet\nComment=FoxyNet VPN client\nExec=${exec}\nIcon=${path.join(__dirname, 'assets', 'icon.png')}\nTerminal=false\nStartupNotify=false\nX-GNOME-Autostart-enabled=true\n`);
+    return true;
+  }
+  if (!admin.isAdmin()) return admin.autostartGet();
+  const { exe, args } = selfCommand();
+  return admin.autostartSet(on, exe, [...args, '--hidden']);
 }
 
 // ---------- профили ----------
@@ -183,7 +215,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.on('close', (e) => {
     // при включённом режиме сворачиваемся в трей, а не выходим
-    if (!quitting && engines.state.mode !== 'off') { e.preventDefault(); win.hide(); trayNotice(); }
+    if (!quitting && engines.state.mode !== 'off' && (tray || MAC)) { e.preventDefault(); win.hide(); trayNotice(); }
   });
 }
 
@@ -202,11 +234,29 @@ function showWin() {
   try { win.focus(); } catch {}
 }
 
+function buildLinuxTrayMenu() {
+  const m = engines ? engines.state.mode : 'off', st = engines ? engines.state.status : 'off';
+  const mark = (on) => (on ? '● ' : '○ ');
+  const status = st === 'connecting' ? L('подключение…', 'connecting…') : m === 'vpn' ? L('VPN включён', 'VPN on') : m === 'dpi' ? L('обход DPI включён', 'DPI bypass on') : L('выключено', 'off');
+  const setMode = (mode) => setEngineMode(mode).catch((e) => { send('engine-log', { level: 'warn', msg: e.message }); showWin(); });
+  return Menu.buildFromTemplate([
+    { label: 'FoxyNet — ' + status, enabled: false },
+    { type: 'separator' },
+    { label: mark(m === 'off') + L('Выключить', 'Turn off'), click: () => setMode('off') },
+    { label: mark(m === 'vpn') + 'VPN', click: () => setMode('vpn') },
+    { label: mark(m === 'dpi') + L('Обход DPI', 'DPI bypass'), click: () => setMode('dpi') },
+    { type: 'separator' },
+    { label: L('Открыть FoxyNet', 'Open FoxyNet'), click: () => showWin() },
+    { label: L('Выход', 'Quit'), click: () => { quitting = true; app.quit(); } },
+  ]);
+}
+
 function updateTray() {
   if (!tray) return;
   const m = engines.state.mode, st = engines.state.status;
   const label = st === 'connecting' ? L('подключение…', 'connecting…') : m === 'vpn' ? L('VPN включён', 'VPN on') : m === 'dpi' ? L('обход DPI включён', 'DPI bypass on') : L('выключено', 'off');
   tray.setToolTip('FoxyNet — ' + label);
+  if (LINUX) { try { tray.setContextMenu(buildLinuxTrayMenu()); } catch {} }
 }
 
 function createTrayWin() {
@@ -238,11 +288,16 @@ function toggleTrayWin() {
 
 function createTray() {
   const img = nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png')).resize({ width: MAC ? 18 : 16, height: MAC ? 18 : 16 });
-  tray = new Tray(img);
+  try { tray = new Tray(img); } catch (e) { tray = null; return; }
+  if (LINUX) {
+    // Ubuntu/GNOME: трей работает через AppIndicator — используем штатное контекстное меню
+    updateTray();
+    return;
+  }
   tray.on('click', toggleTrayWin);
   tray.on('right-click', toggleTrayWin);
   // на Windows двойной клик по значку в трее должен открывать главное окно
-  if (!MAC) tray.on('double-click', () => { if (trayWin && !trayWin.isDestroyed()) trayWin.hide(); showWin(); });
+  if (process.platform === 'win32') tray.on('double-click', () => { if (trayWin && !trayWin.isDestroyed()) trayWin.hide(); showWin(); });
   createTrayWin();
   updateTray();
 }
@@ -293,7 +348,7 @@ async function runUpdates(force) {
   const res = await autoupd.run({ force });
   // tg-ws-proxy обновился — перезапускаем, это быстро
   if (res && res.tgws && res.tgws.status === 'updated' && tgws.state.status === 'on') startTg().catch(() => {});
-  // Обновление самого приложения через GitHub Releases (Windows / macOS)
+  // Обновление самого приложения через GitHub Releases (Windows / macOS / Linux)
   if (appUpdate) {
     try {
       const u = await appUpdate.check();
@@ -403,7 +458,7 @@ ipcMain.handle('state:get', () => (startBackground(), setTimeout(() => enrichPro
   lists: engines.listStats(),
   geo: geodata.geoInfo(path.join(app.getPath('userData'), 'mihomo')),
   isAdmin: admin.isAdmin(),
-  autostart: MAC ? app.getLoginItemSettings().openAtLogin : admin.autostartGet(),
+  autostart: autostartGet(),
   components: components.info(),
   version: app.getVersion(),
   tg: { ...tgws.state, port: settings.data.tg.port, enabled: settings.data.tg.enabled },
@@ -411,7 +466,7 @@ ipcMain.handle('state:get', () => (startBackground(), setTimeout(() => enrichPro
 }));
 
 // ---------- IPC: режимы ----------
-ipcMain.handle('engine:set-mode', wrap(async (mode) => {
+async function setEngineMode(mode) {
   if (!['off', 'vpn', 'dpi'].includes(mode)) throw new Error('Неизвестный режим');
   if (mode === 'off') await engines.stop();
   if (mode === 'vpn') {
@@ -438,13 +493,14 @@ ipcMain.handle('engine:set-mode', wrap(async (mode) => {
   }
   if (mode === 'dpi') {
     const d = settings.data.dpi;
-    // на macOS обход DPI работает через туннель mihomo (tpws встроен в программу)
-    await withRollback(MAC ? 'mihomo' : 'zapret', () => engines.startDpi({ strategy: d.strategy, game: d.game, ipset: d.ipset, youtubeWs: d.youtubeWs, strict: settings.data.app.strict }));
-    if (MAC) components.markGood('zapret'); // новые списки zapret заработали
+    // на macOS/Linux обход DPI работает через туннель mihomo (tpws встроен в программу)
+    await withRollback(UNIX ? 'mihomo' : 'zapret', () => engines.startDpi({ strategy: d.strategy, game: d.game, ipset: d.ipset, youtubeWs: d.youtubeWs, strict: settings.data.app.strict }));
+    if (UNIX) components.markGood('zapret'); // новые списки zapret заработали
   }
   settings.data.lastMode = mode; settings.save();
   return { state: engines.state };
-}));
+}
+ipcMain.handle('engine:set-mode', wrap(setEngineMode));
 ipcMain.handle('engine:stats', () => engines.stats());
 ipcMain.handle('engine:checks', () => checkSites());
 
@@ -701,7 +757,11 @@ ipcMain.handle('geo:update', wrap(async () => {
 
 // ---------- IPC: приложение ----------
 ipcMain.handle('app:pick-exe', async () => {
-  const r = await dialog.showOpenDialog(win, { title: L('Выберите приложение', 'Choose an app'), defaultPath: MAC ? '/Applications' : undefined, properties: ['openFile'], filters: [{ name: L('Программы', 'Programs'), extensions: [MAC ? 'app' : 'exe'] }] });
+  const opts = { title: L('Выберите приложение', 'Choose an app'), properties: ['openFile'] };
+  if (MAC) { opts.defaultPath = '/Applications'; opts.filters = [{ name: L('Программы', 'Programs'), extensions: ['app'] }]; }
+  else if (LINUX) opts.defaultPath = app.getPath('home');
+  else opts.filters = [{ name: L('Программы', 'Programs'), extensions: ['exe'] }];
+  const r = await dialog.showOpenDialog(win, opts);
   return r.canceled ? null : r.filePaths[0];
 });
 ipcMain.handle('app:relaunch-admin', () => {
@@ -712,15 +772,9 @@ ipcMain.handle('app:relaunch-admin', () => {
   return false;
 });
 ipcMain.handle('app:autostart', (_e, on) => {
-  // macOS: обычный «Открывать при входе»; права VPN-движку выдаются отдельно
-  if (MAC) {
-    if (typeof on === 'boolean') app.setLoginItemSettings({ openAtLogin: on });
-    return app.getLoginItemSettings().openAtLogin;
-  }
-  if (typeof on !== 'boolean') return admin.autostartGet();
-  if (!admin.isAdmin()) return admin.autostartGet();
-  const { exe, args } = selfCommand();
-  return admin.autostartSet(on, exe, [...args, '--hidden']);
+  // macOS: «Открывать при входе»; Linux: ~/.config/autostart/foxynet.desktop; Windows: задача Планировщика
+  if (typeof on !== 'boolean') return autostartGet();
+  return autostartSet(on);
 });
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), hidden: startHidden }));
 
@@ -779,13 +833,18 @@ app.whenReady().then(() => {
   // macOS без сборки: tpws и TG WS Proxy для Mac лежат в кэше сборки (их готовит «run-dev.command»),
   // в app/engines их класть нельзя — эта папка целиком уходит в установщик Windows
   const macDev = MAC && !app.isPackaged ? path.join(__dirname, '..', '.cache', 'mac', 'dev-engines') : null;
-  components = new Components({ dataDir: ud, enginesDir, bundled: macDev ? { tgws: path.join(macDev, 'tgws') } : {} });
+  const linuxDev = LINUX && !app.isPackaged ? path.join(__dirname, '..', '.cache', 'linux', 'dev-engines') : null;
+  const devEngines = macDev || linuxDev;
+  const bundled = {};
+  if (macDev) bundled.tgws = path.join(macDev, 'tgws');
+  if (linuxDev) { bundled.mihomo = path.join(linuxDev, 'mihomo'); bundled.tgws = path.join(linuxDev, 'tgws'); }
+  components = new Components({ dataDir: ud, enginesDir, bundled });
   components.on('log', (l) => send('engine-log', l));
-  engines = new Engines({ enginesDir, dataDir: ud, components, tpwsExe: path.join(macDev || enginesDir, 'tpws', 'tpws'), getLang: uiLang });
+  engines = new Engines({ enginesDir, dataDir: ud, components, tpwsExe: path.join(devEngines || enginesDir, 'tpws', 'tpws'), getLang: uiLang });
   engines.on('state', (s) => { send('engine-state', s); updateTray(); if (lan && (s.status === 'on' || s.status === 'off' || s.status === 'error')) syncLanSharing(); });
   engines.on('log', (l) => send('engine-log', l));
-  // macOS: у tpws свои стратегии — вместо стратегии winws из настроек берём первую
-  if (MAC && !engines.strategies().some(s => s.id === settings.data.dpi.strategy)) { settings.data.dpi.strategy = engines.strategies()[0].id; settings.save(); }
+  // macOS/Linux: у tpws свои стратегии — вместо стратегии winws из настроек берём первую
+  if (UNIX && !engines.strategies().some(s => s.id === settings.data.dpi.strategy)) { settings.data.dpi.strategy = engines.strategies()[0].id; settings.save(); }
   tgws = new TgWs({ dataDir: ud });
   tgws.on('state', (s) => send('tg-state', { ...s, port: settings.data.tg.port, enabled: settings.data.tg.enabled }));
   appUpdate = new AppUpdate({ currentVersion: app.getVersion(), dataDir: ud });
@@ -814,4 +873,4 @@ app.on('will-quit', (e) => {
     Promise.all([engines.stop(), engines.stopProxyOnly(), tgws.stop(), settings.data.share.wifi ? hotspot.stop() : null]).finally(() => app.exit(0));
   }
 });
-app.on('window-all-closed', () => { if (quitting || !engines || engines.state.mode === 'off') app.quit(); });
+app.on('window-all-closed', () => { if (quitting || (LINUX && !tray) || !engines || engines.state.mode === 'off') app.quit(); });

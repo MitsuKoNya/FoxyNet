@@ -74,6 +74,12 @@ function send(ch, data) { for (const w of [win, trayWin]) if (w && !w.isDestroye
 
 // Команда для перезапуска/автозапуска (в разработке — electron.exe + папка приложения)
 function selfCommand() {
+  if (app.isPackaged && LINUX) {
+    // Linux: запускаем через обёртку FoxyNet (она добавляет --no-sandbox для Ubuntu)
+    const wrapper = path.join(path.dirname(process.execPath), 'FoxyNet');
+    if (fs.existsSync(wrapper)) return { exe: wrapper, args: [] };
+    return { exe: process.execPath, args: ['--no-sandbox'] };
+  }
   return app.isPackaged ? { exe: process.execPath, args: [] } : { exe: process.execPath, args: [app.getAppPath()] };
 }
 function linuxAutostartFile() { return path.join(app.getPath('appData'), 'autostart', 'foxynet.desktop'); }
